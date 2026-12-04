@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, Search, SlidersHorizontal, CheckCircle2, Circle } from 'lucide-react';
+import { ArrowRight, Download, Search, SlidersHorizontal, CheckCircle2, Circle } from 'lucide-react';
 import {
   CellRecord,
   IndicatorStatus,
@@ -20,6 +20,7 @@ interface MatrixViewProps {
   ) => void;
   onOpenInstitution: (institutionId: InstitutionId) => void;
   onOpenTimeline: () => void;
+  onExportCsv: () => void;
 }
 
 const INSTITUTION_ORDER: InstitutionId[] = ['TKQ', 'SDIT', 'MDTU'];
@@ -31,6 +32,7 @@ export function MatrixView({
   onQuickStatusChange,
   onOpenInstitution,
   onOpenTimeline,
+  onExportCsv,
 }: MatrixViewProps) {
   const [statusFilter, setStatusFilter] = useState<'all' | IndicatorStatus>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -209,19 +211,29 @@ export function MatrixView({
           </div>
         </div>
 
-        <div className="relative w-full sm:w-72">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari indikator, temuan, atau PIC..."
-            aria-label="Cari indikator, temuan, atau PIC"
-            className="w-full rounded-md border border-slate-200 bg-slate-50 py-1.5 pl-9 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal-700"
-          />
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative w-full sm:w-64">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Cari indikator, temuan, atau PIC..."
+              aria-label="Cari indikator, temuan, atau PIC"
+              className="w-full rounded-md border border-slate-200 bg-slate-50 py-1.5 pl-9 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal-700"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={onExportCsv}
+            className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Unduh CSV Rapi</span>
+          </button>
         </div>
       </div>
 

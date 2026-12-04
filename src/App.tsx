@@ -24,10 +24,10 @@ import {
 import {
   INDICATORS,
   INITIAL_MONITORING_STATE,
-  STATUS_META,
   STORAGE_KEY,
   makeCellKey,
 } from './data/monitoringData';
+import { exportMatrixToCsv, exportMatrixToExcel } from './utils/exportReports';
 import { MatrixView } from './components/MatrixView';
 import { InstitutionDetailView } from './components/InstitutionDetailView';
 import { TimelineMonitoringView } from './components/TimelineMonitoringView';
@@ -340,59 +340,11 @@ export default function App() {
   };
 
   const handleExportCsv = () => {
-    const headers = [
-      'No',
-      'Indikator',
-      'Lembaga',
-      'Status',
-      'Keterangan Status',
-      'Ringkasan Kondisi',
-      'Tindak Lanjut',
-      'PIC',
-      'Tenggat',
-      'Bukti Pelaksanaan',
-      'Catatan Ketua Yayasan',
-      'Pembaruan Terakhir',
-    ];
+    exportMatrixToCsv(state);
+  };
 
-    const escapeCsv = (val: string) => `"${val.replace(/"/g, '""')}"`;
-
-    const rows: string[] = [headers.map(escapeCsv).join(',')];
-    for (const indicator of INDICATORS) {
-      for (const instId of INSTITUTION_IDS) {
-        const cell = state.cells[makeCellKey(instId, indicator.id)];
-        if (!cell) continue;
-        rows.push(
-          [
-            String(indicator.order),
-            indicator.label,
-            instId,
-            STATUS_META[cell.status].label,
-            STATUS_META[cell.status].shortText,
-            cell.summary,
-            cell.actionRequired,
-            cell.pic,
-            cell.deadline,
-            cell.evidence,
-            cell.reviewerNote,
-            cell.lastUpdated,
-          ]
-            .map(escapeCsv)
-            .join(',')
-        );
-      }
-    }
-
-    const csvContent = '\uFEFF' + rows.join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'yalesen-matriks-pemantauan-desember-2026.csv';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+  const handleExportExcel = async () => {
+    await exportMatrixToExcel(state);
   };
 
   const handleResetData = () => {
@@ -605,11 +557,11 @@ export default function App() {
             <div className="shrink-0">
               <button
                 type="button"
-                onClick={handleExportCsv}
+                onClick={handleExportExcel}
                 className="inline-flex items-center gap-1.5 rounded-md bg-teal-800 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-teal-900 whitespace-nowrap shrink-0"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Unduh CSV Matriks</span>
+                <span>Unduh Excel (.xlsx)</span>
               </button>
             </div>
           </header>
@@ -652,6 +604,7 @@ export default function App() {
                 onQuickStatusChange={handleQuickStatusChange}
                 onOpenInstitution={handleOpenInstitution}
                 onOpenTimeline={() => setActiveTab('timeline')}
+                onExportCsv={handleExportCsv}
               />
             )}
 
