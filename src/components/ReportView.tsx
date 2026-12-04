@@ -1,0 +1,384 @@
+import { useEffect, useState } from 'react';
+import { Download, FileDown, Printer } from 'lucide-react';
+import {
+  ActionPlanItem,
+  CellRecord,
+  InstitutionId,
+  InstitutionInfo,
+  SupportRequestItem,
+} from '../types/monitoring';
+import { INDICATORS, STATUS_META, makeCellKey } from '../data/monitoringData';
+import { StatusIndicator } from './StatusBadge';
+
+interface ReportViewProps {
+  initialInstitution?: InstitutionId;
+  institutions: Record<InstitutionId, InstitutionInfo>;
+  cells: Record<string, CellRecord>;
+  actionPlans: ActionPlanItem[];
+  supportRequests: SupportRequestItem[];
+  onExportCsv: () => void;
+  onExportInstitutionJson: (id: InstitutionId) => void;
+}
+
+const INSTITUTION_ORDER: InstitutionId[] = ['TKQ', 'SDIT', 'MDTU'];
+
+export function ReportView({
+  initialInstitution = 'TKQ',
+  institutions,
+  cells,
+  actionPlans,
+  supportRequests,
+  onExportCsv,
+  onExportInstitutionJson,
+}: ReportViewProps) {
+  const [selectedId, setSelectedId] = useState<InstitutionId>(initialInstitution);
+
+  useEffect(() => {
+    setSelectedId(initialInstitution);
+  }, [initialInstitution]);
+
+  const inst = institutions[selectedId];
+  const instActions = actionPlans.filter((a) => a.institutionId === selectedId);
+  const instSupports = supportRequests.filter((s) => s.institutionId === selectedId);
+
+  const mapStatusLabel = (status: CellRecord['status']) => {
+    if (status === 'hijau') return 'Selesai';
+    if (status === 'kuning') return 'Proses';
+    return 'Belum Dilaksanakan';
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="no-print flex flex-col justify-between gap-4 border-b border-slate-200 pb-5 md:flex-row md:items-end">
+        <div>
+          <p className="text-xs font-medium text-teal-800">
+            V. Sistem Pelaporan kepada Ketua Yayasan
+          </p>
+          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-slate-900">
+            Laporan Tertulis Lembaga (Format Bagian I–VI)
+          </h1>
+          <p className="mt-1 max-w-3xl text-sm text-slate-600">
+            Masing-masing lembaga menyusun satu laporan tertulis tersendiri (bukan gabungan) dan
+            diserahkan paling lambat 14 Desember 2026. Data di bawah tersinkron langsung dengan
+            matriks pemantauan.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex items-center gap-1 rounded-md bg-slate-100 p-1">
+            {INSTITUTION_ORDER.map((id) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setSelectedId(id)}
+                className={`rounded px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  selectedId === id
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {id}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onExportInstitutionJson(selectedId)}
+            className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
+          >
+            <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Unduh Berkas {selectedId} (.json)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onExportCsv}
+            className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>CSV Matriks</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-1.5 rounded-md bg-teal-800 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-teal-900 whitespace-nowrap shrink-0"
+          >
+            <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Cetak / Simpan PDF</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Formal Report Sheet */}
+      <article className="mx-auto max-w-4xl rounded-lg border border-slate-200 bg-white p-6 sm:p-10">
+        <header className="border-b-2 border-slate-900 pb-4 text-center">
+          <h2 className="font-display text-lg font-bold tracking-tight text-slate-900">
+            LAPORAN TINDAK LANJUT RAKOR BULANAN
+          </h2>
+          <p className="text-sm font-semibold text-slate-800">YAYASAN LEBAH SENTOLO</p>
+          <p className="mt-1 font-mono text-xs text-slate-600">PERIODE DESEMBER 2026</p>
+        </header>
+
+        <dl className="mt-6 grid grid-cols-1 gap-x-8 gap-y-2 border-b border-slate-200 pb-5 text-xs sm:grid-cols-2">
+          <div className="flex gap-2">
+            <dt className="w-32 shrink-0 font-semibold text-slate-600">Nama Lembaga</dt>
+            <dd className="text-slate-900">: {inst.fullName}</dd>
+          </div>
+          <div className="flex gap-2">
+            <dt className="w-32 shrink-0 font-semibold text-slate-600">Tanggal RAKOR</dt>
+            <dd className="text-slate-900">: 5 Desember 2026</dd>
+          </div>
+          <div className="flex gap-2">
+            <dt className="w-32 shrink-0 font-semibold text-slate-600">Kepala Lembaga</dt>
+            <dd className="text-slate-900">: {inst.headName}</dd>
+          </div>
+          <div className="flex gap-2">
+            <dt className="w-32 shrink-0 font-semibold text-slate-600">Peserta Hadir</dt>
+            <dd className="text-slate-900">: {inst.rakorAttendance}</dd>
+          </div>
+        </dl>
+
+        {/* Bagian I */}
+        <section className="mt-6">
+          <h3 className="font-display text-sm font-bold text-slate-900">
+            BAGIAN I. EVALUASI INDIKATOR & TINDAK LANJUT RAKOR NOVEMBER
+          </h3>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full border-collapse border border-slate-300 text-left text-xs">
+              <thead>
+                <tr className="bg-slate-50 font-semibold text-slate-700">
+                  <th className="border border-slate-300 px-3 py-2 w-10 text-center">No</th>
+                  <th className="border border-slate-300 px-3 py-2 w-[26%]">
+                    Indikator yang Dipantau
+                  </th>
+                  <th className="border border-slate-300 px-3 py-2 w-[20%]">Status</th>
+                  <th className="border border-slate-300 px-3 py-2">Keterangan / Bukti</th>
+                </tr>
+              </thead>
+              <tbody>
+                {INDICATORS.map((ind) => {
+                  const cell = cells[makeCellKey(selectedId, ind.id)];
+                  return (
+                    <tr key={ind.id} className="align-top">
+                      <td className="border border-slate-300 px-3 py-2 text-center font-mono tabular-nums">
+                        {ind.order}
+                      </td>
+                      <td className="border border-slate-300 px-3 py-2 font-medium text-slate-900">
+                        {ind.label}
+                      </td>
+                      <td className="border border-slate-300 px-3 py-2">
+                        {cell && (
+                          <div className="space-y-1">
+                            <StatusIndicator status={cell.status} compact />
+                            <div className="text-[11px] text-slate-500">
+                              ({mapStatusLabel(cell.status)} · {STATUS_META[cell.status].label})
+                            </div>
+                          </div>
+                        )}
+                      </td>
+                      <td className="border border-slate-300 px-3 py-2 text-slate-700">
+                        {cell ? (
+                          <>
+                            <div>{cell.summary}</div>
+                            <div className="mt-1 text-slate-500">Bukti: {cell.evidence}</div>
+                          </>
+                        ) : (
+                          '-'
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* Bagian II */}
+        <section className="mt-7">
+          <h3 className="font-display text-sm font-bold text-slate-900">
+            BAGIAN II. EVALUASI MUTU DAN KONDISI LEMBAGA
+          </h3>
+          <div className="mt-3 grid grid-cols-1 gap-4 text-xs md:grid-cols-3">
+            <div className="rounded border border-slate-200 p-3">
+              <div className="font-semibold text-slate-900">1. Tiga Kekuatan Utama</div>
+              <ol className="mt-2 list-decimal space-y-1 pl-4 text-slate-700">
+                {inst.strengths.map((s, i) => (
+                  <li key={i}>{s}</li>
+                ))}
+              </ol>
+            </div>
+            <div className="rounded border border-slate-200 p-3">
+              <div className="font-semibold text-slate-900">2. Tiga Tantangan Utama</div>
+              <ol className="mt-2 list-decimal space-y-1 pl-4 text-slate-700">
+                {inst.challenges.map((s, i) => (
+                  <li key={i}>{s}</li>
+                ))}
+              </ol>
+            </div>
+            <div className="rounded border border-slate-200 p-3">
+              <div className="font-semibold text-slate-900">3. Tiga Prioritas Perbaikan</div>
+              <ol className="mt-2 list-decimal space-y-1 pl-4 text-slate-700">
+                {inst.priorities.map((s, i) => (
+                  <li key={i}>{s}</li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        {/* Bagian III */}
+        <section className="mt-7">
+          <h3 className="font-display text-sm font-bold text-slate-900">
+            BAGIAN III. PERSIAPAN SPMB TA 2027/2028
+          </h3>
+          <div className="mt-2 text-xs text-slate-700">
+            <p className="font-medium text-slate-800">
+              Fokus Strategis: {inst.focusSpmb}
+            </p>
+            <div className="mt-2 font-semibold text-slate-900">
+              Tiga Keunggulan yang Siap Ditampilkan dalam SPMB:
+            </div>
+            <ol className="mt-1 list-decimal space-y-1 pl-5">
+              {inst.advantagesForSpmb.map((adv, idx) => (
+                <li key={idx}>{adv}</li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* Bagian IV */}
+        <section className="mt-7">
+          <h3 className="font-display text-sm font-bold text-slate-900">
+            BAGIAN IV. RENCANA AKSI TINDAK LANJUT
+          </h3>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full border-collapse border border-slate-300 text-left text-xs">
+              <thead>
+                <tr className="bg-slate-50 font-semibold text-slate-700">
+                  <th className="border border-slate-300 px-3 py-2 w-10 text-center">No</th>
+                  <th className="border border-slate-300 px-3 py-2">Program / Kegiatan</th>
+                  <th className="border border-slate-300 px-3 py-2">Langkah Nyata</th>
+                  <th className="border border-slate-300 px-3 py-2">PIC</th>
+                  <th className="border border-slate-300 px-3 py-2">Tenggat</th>
+                  <th className="border border-slate-300 px-3 py-2">Indikator / Bukti</th>
+                </tr>
+              </thead>
+              <tbody>
+                {instActions.map((act, index) => (
+                  <tr key={act.id} className="align-top">
+                    <td className="border border-slate-300 px-3 py-2 text-center font-mono tabular-nums">
+                      {index + 1}
+                    </td>
+                    <td className="border border-slate-300 px-3 py-2 font-medium text-slate-900">
+                      {act.program}
+                    </td>
+                    <td className="border border-slate-300 px-3 py-2 text-slate-700">{act.steps}</td>
+                    <td className="border border-slate-300 px-3 py-2 text-slate-800">{act.pic}</td>
+                    <td className="border border-slate-300 px-3 py-2 font-mono tabular-nums">
+                      {act.deadline}
+                    </td>
+                    <td className="border border-slate-300 px-3 py-2 text-slate-700">
+                      {act.evidenceTarget}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* Bagian V */}
+        <section className="mt-7">
+          <h3 className="font-display text-sm font-bold text-slate-900">
+            BAGIAN V. KENDALA DAN KEBUTUHAN DUKUNGAN YAYASAN
+          </h3>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full border-collapse border border-slate-300 text-left text-xs">
+              <thead>
+                <tr className="bg-slate-50 font-semibold text-slate-700">
+                  <th className="border border-slate-300 px-3 py-2 w-10 text-center">No</th>
+                  <th className="border border-slate-300 px-3 py-2">Permasalahan / Kendala</th>
+                  <th className="border border-slate-300 px-3 py-2">Dampak</th>
+                  <th className="border border-slate-300 px-3 py-2">Solusi yang Diusulkan</th>
+                  <th className="border border-slate-300 px-3 py-2">Dukungan Yayasan</th>
+                </tr>
+              </thead>
+              <tbody>
+                {instSupports.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={5}
+                      className="border border-slate-300 px-3 py-4 text-center text-slate-500"
+                    >
+                      Tidak ada kendala khusus yang diajukan untuk periode ini.
+                    </td>
+                  </tr>
+                ) : (
+                  instSupports.map((sup, idx) => (
+                    <tr key={sup.id} className="align-top">
+                      <td className="border border-slate-300 px-3 py-2 text-center font-mono tabular-nums">
+                        {idx + 1}
+                      </td>
+                      <td className="border border-slate-300 px-3 py-2 font-medium text-slate-900">
+                        {sup.issue}
+                      </td>
+                      <td className="border border-slate-300 px-3 py-2 text-slate-700">
+                        {sup.impact}
+                      </td>
+                      <td className="border border-slate-300 px-3 py-2 text-slate-700">
+                        {sup.proposedSolution}
+                      </td>
+                      <td className="border border-slate-300 px-3 py-2 text-slate-800">
+                        {sup.foundationSupport}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* Bagian VI */}
+        <section className="mt-7 border-t border-slate-200 pt-5 text-xs leading-relaxed text-slate-700">
+          <h3 className="font-display text-sm font-bold text-slate-900">
+            BAGIAN VI. KOMITMEN KEPALA LEMBAGA
+          </h3>
+          <p className="mt-2">
+            Kami berkomitmen untuk melaksanakan seluruh tindak lanjut hasil RAKOR secara
+            bertanggung jawab, memastikan setiap pegawai menjalankan tugas sesuai tupoksi, serta
+            melakukan monitoring terhadap program peningkatan mutu dan persiapan SPMB TA
+            2027/2028. Setiap kegiatan akan dilaksanakan berdasarkan target, penanggung jawab,
+            dan tenggat waktu yang telah ditetapkan.
+          </p>
+
+          <div className="mt-8 grid grid-cols-2 gap-8 text-center">
+            <div>
+              <p className="text-slate-600">Mengetahui,</p>
+              <p className="font-semibold text-slate-900">Ketua Yayasan Lebah Sentolo</p>
+              <div className="h-14" />
+              <p className="font-semibold underline text-slate-900">
+                Yati Supriati, SKM., M.Pd.
+              </p>
+            </div>
+            <div>
+              <p className="text-slate-600">Pelapor,</p>
+              <p className="font-semibold text-slate-900">{inst.headName}</p>
+              <div className="h-14" />
+              <p className="font-semibold underline text-slate-900">
+                ___________________________
+              </p>
+            </div>
+          </div>
+
+          <p className="mt-6 text-right text-xs text-slate-600">
+            Tanggal laporan: {inst.reportDate ?? '14 Desember 2026'}
+          </p>
+        </section>
+      </article>
+    </div>
+  );
+}
