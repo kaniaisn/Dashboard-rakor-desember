@@ -5,6 +5,8 @@ import { InstitutionId, MonitoringStage, MonitoringState } from '../types/monito
 interface TimelineMonitoringViewProps {
   stages: MonitoringStage[];
   weeklyUpdates: MonitoringState['weeklyUpdates'];
+  canEditStages?: boolean;
+  allowedInstitutionForWeekly?: 'ALL' | InstitutionId;
   onToggleDeliverable: (stageId: string, deliverableId: string) => void;
   onToggleStageCompleted: (stageId: string) => void;
   onAddWeeklyUpdate: (update: {
@@ -19,12 +21,16 @@ interface TimelineMonitoringViewProps {
 export function TimelineMonitoringView({
   stages,
   weeklyUpdates,
+  canEditStages = true,
+  allowedInstitutionForWeekly = 'ALL',
   onToggleDeliverable,
   onToggleStageCompleted,
   onAddWeeklyUpdate,
 }: TimelineMonitoringViewProps) {
   const [form, setForm] = useState({
-    institutionId: 'TKQ' as InstitutionId,
+    institutionId: (allowedInstitutionForWeekly === 'ALL'
+      ? 'TKQ'
+      : allowedInstitutionForWeekly) as InstitutionId,
     author: '',
     progress: '',
     blocker: '',
@@ -33,6 +39,8 @@ export function TimelineMonitoringView({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.progress.trim()) return;
+    const effectiveInst =
+      allowedInstitutionForWeekly === 'ALL' ? form.institutionId : allowedInstitutionForWeekly;
     const dateFormatted = new Intl.DateTimeFormat('id-ID', {
       day: 'numeric',
       month: 'short',
@@ -41,12 +49,12 @@ export function TimelineMonitoringView({
 
     onAddWeeklyUpdate({
       date: dateFormatted,
-      institutionId: form.institutionId,
-      author: form.author.trim() || `Kepala ${form.institutionId}`,
+      institutionId: effectiveInst,
+      author: form.author.trim() || `Kepala ${effectiveInst}`,
       progress: form.progress.trim(),
       blocker: form.blocker.trim() || 'Tidak ada kendala berarti',
     });
-    setForm({ institutionId: form.institutionId, author: '', progress: '', blocker: '' });
+    setForm({ institutionId: effectiveInst, author: '', progress: '', blocker: '' });
   };
 
   return (
@@ -102,14 +110,15 @@ export function TimelineMonitoringView({
 
                 <button
                   type="button"
+                  disabled={!canEditStages}
                   onClick={() => onToggleStageCompleted(stage.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 disabled:cursor-not-allowed disabled:opacity-75 ${
                     stage.completed
                       ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
                       : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
                   }`}
                 >
-                  {stage.completed ? 'Tahap Selesai' : 'Tandai Selesai'}
+                  {stage.completed ? 'Tahap Selesai' : canEditStages ? 'Tandai Selesai' : 'Menunggu Ketua Yayasan'}
                 </button>
               </div>
 
@@ -118,8 +127,9 @@ export function TimelineMonitoringView({
                   <button
                     key={deliv.id}
                     type="button"
+                    disabled={!canEditStages}
                     onClick={() => onToggleDeliverable(stage.id, deliv.id)}
-                    className="flex w-full items-center gap-3 py-2 text-left text-xs transition-colors hover:bg-slate-50 rounded px-1"
+                    className="flex w-full items-center gap-3 rounded px-1 py-2 text-left text-xs transition-colors hover:bg-slate-50 disabled:cursor-default disabled:hover:bg-transparent"
                   >
                     {deliv.done ? (
                       <CheckSquare className="h-4 w-4 shrink-0 text-emerald-600" />
@@ -158,11 +168,16 @@ export function TimelineMonitoringView({
                 </label>
                 <select
                   id="wu-inst"
-                  value={form.institutionId}
+                  disabled={allowedInstitutionForWeekly !== 'ALL'}
+                  value={
+                    allowedInstitutionForWeekly === 'ALL'
+                      ? form.institutionId
+                      : allowedInstitutionForWeekly
+                  }
                   onChange={(e) =>
                     setForm({ ...form, institutionId: e.target.value as InstitutionId })
                   }
-                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-teal-700 focus:outline-none disabled:bg-slate-50 disabled:text-slate-600"
                 >
                   <option value="TKQ">TKQ</option>
                   <option value="SDIT">SDIT</option>

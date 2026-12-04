@@ -27,6 +27,8 @@ interface InstitutionDetailViewProps {
   cells: Record<string, CellRecord>;
   actionPlans: ActionPlanItem[];
   supportRequests: SupportRequestItem[];
+  canEditInstitution?: boolean;
+  canResolveSupport?: boolean;
   onSelectCell: (institutionId: InstitutionId, indicatorId: string) => void;
   onUpdateInstitutionInfo: (id: InstitutionId, updated: InstitutionInfo) => void;
   onAddActionPlan: (item: Omit<ActionPlanItem, 'id'>) => void;
@@ -47,6 +49,8 @@ export function InstitutionDetailView({
   cells,
   actionPlans,
   supportRequests,
+  canEditInstitution = true,
+  canResolveSupport = true,
   onSelectCell,
   onUpdateInstitutionInfo,
   onAddActionPlan,
@@ -69,6 +73,8 @@ export function InstitutionDetailView({
     setProfileDraft(institutions[selectedInstitution]);
     setEditingProfile(false);
     setProfileSaved(false);
+    setShowActionForm(false);
+    setShowSupportForm(false);
   }, [selectedInstitution, institutions]);
 
   const [showActionForm, setShowActionForm] = useState(false);
@@ -292,17 +298,19 @@ export function InstitutionDetailView({
                 Tersimpan
               </span>
             )}
-            <button
-              type="button"
-              onClick={() => {
-                setProfileDraft(info);
-                setEditingProfile((prev) => !prev);
-              }}
-              className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
-            >
-              <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{editingProfile ? 'Tutup Editor' : 'Edit Profil & Evaluasi Mutu'}</span>
-            </button>
+            {canEditInstitution && (
+              <button
+                type="button"
+                onClick={() => {
+                  setProfileDraft(info);
+                  setEditingProfile((prev) => !prev);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
+              >
+                <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{editingProfile ? 'Tutup Editor' : 'Edit Profil & Evaluasi Mutu'}</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -469,14 +477,16 @@ export function InstitutionDetailView({
               Daftar program kerja nyata, PIC, tenggat waktu, dan indikator bukti penyelesaian
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setShowActionForm((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 rounded-md bg-teal-800 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-teal-900 whitespace-nowrap shrink-0"
-          >
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Tambah Rencana Aksi</span>
-          </button>
+          {canEditInstitution && (
+            <button
+              type="button"
+              onClick={() => setShowActionForm((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 rounded-md bg-teal-800 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-teal-900 whitespace-nowrap shrink-0"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Tambah Rencana Aksi</span>
+            </button>
+          )}
         </div>
 
         {showActionForm && (
@@ -579,11 +589,12 @@ export function InstitutionDetailView({
                     <td className="px-4 py-3">
                       <select
                         aria-label={`Ubah status ${plan.program}`}
+                        disabled={!canEditInstitution}
                         value={plan.status}
                         onChange={(e) =>
                           onUpdateActionStatus(plan.id, e.target.value as IndicatorStatus)
                         }
-                        className={`rounded-md border px-2 py-1 text-xs font-medium focus:outline-none ${STATUS_META[plan.status].badgeBg} ${STATUS_META[plan.status].badgeText} ${STATUS_META[plan.status].badgeBorder}`}
+                        className={`rounded-md border px-2 py-1 text-xs font-medium focus:outline-none disabled:cursor-not-allowed disabled:opacity-80 ${STATUS_META[plan.status].badgeBg} ${STATUS_META[plan.status].badgeText} ${STATUS_META[plan.status].badgeBorder}`}
                       >
                         <option value="hijau">Hijau · Selesai</option>
                         <option value="kuning">Kuning · Berjalan</option>
@@ -591,14 +602,16 @@ export function InstitutionDetailView({
                       </select>
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <button
-                        type="button"
-                        onClick={() => onDeleteActionPlan(plan.id)}
-                        aria-label={`Hapus rencana ${plan.program}`}
-                        className="inline-flex h-7 w-7 items-center justify-center rounded text-slate-400 transition-colors hover:bg-red-50 hover:text-red-700"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
+                      {canEditInstitution && (
+                        <button
+                          type="button"
+                          onClick={() => onDeleteActionPlan(plan.id)}
+                          aria-label={`Hapus rencana ${plan.program}`}
+                          className="inline-flex h-7 w-7 items-center justify-center rounded text-slate-400 transition-colors hover:bg-red-50 hover:text-red-700"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))
@@ -619,14 +632,16 @@ export function InstitutionDetailView({
               Eskalasi kendala lembaga yang memerlukan keputusan atau fasilitasi Ketua Yayasan
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setShowSupportForm((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
-          >
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Catat Kebutuhan Dukungan</span>
-          </button>
+          {canEditInstitution && (
+            <button
+              type="button"
+              onClick={() => setShowSupportForm((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Catat Kebutuhan Dukungan</span>
+            </button>
+          )}
         </div>
 
         {showSupportForm && (
@@ -714,8 +729,9 @@ export function InstitutionDetailView({
                 </div>
                 <button
                   type="button"
+                  disabled={!canResolveSupport}
                   onClick={() => onToggleSupportResolved(item.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 disabled:cursor-not-allowed disabled:opacity-75 ${
                     item.resolved
                       ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
                       : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
@@ -729,7 +745,7 @@ export function InstitutionDetailView({
                   ) : (
                     <>
                       <Circle className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                      <span>Tandai Selesai</span>
+                      <span>{canResolveSupport ? 'Tandai Selesai' : 'Menunggu Yayasan'}</span>
                     </>
                   )}
                 </button>

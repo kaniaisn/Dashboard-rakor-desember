@@ -12,6 +12,7 @@ import { StatusIndicator } from './StatusBadge';
 interface MatrixViewProps {
   cells: Record<string, CellRecord>;
   stages: MonitoringStage[];
+  editableScope?: 'ALL' | InstitutionId;
   onSelectCell: (institutionId: InstitutionId, indicatorId: string) => void;
   onQuickStatusChange: (
     institutionId: InstitutionId,
@@ -28,6 +29,7 @@ const INSTITUTION_ORDER: InstitutionId[] = ['TKQ', 'SDIT', 'MDTU'];
 export function MatrixView({
   cells,
   stages,
+  editableScope = 'ALL',
   onSelectCell,
   onQuickStatusChange,
   onOpenInstitution,
@@ -336,27 +338,29 @@ export function MatrixView({
                             <div className="flex items-center justify-between gap-2">
                               <StatusIndicator status={cell.status} compact />
                               {/* Quick status switcher */}
-                              <div
-                                className="flex items-center gap-1"
-                                onClick={(e) => e.stopPropagation()}
-                              >
-                                {(['hijau', 'kuning', 'merah'] as IndicatorStatus[]).map((st) => (
-                                  <button
-                                    key={st}
-                                    type="button"
-                                    title={`Ubah ke ${STATUS_META[st].label}`}
-                                    aria-label={`Ubah status ${indicator.label} ${instId} ke ${STATUS_META[st].label}`}
-                                    onClick={() => onQuickStatusChange(instId, indicator.id, st)}
-                                    className={`h-4 w-4 rounded-sm border transition-transform ${
-                                      STATUS_META[st].dotColor
-                                    } ${
-                                      cell.status === st
-                                        ? 'border-slate-900 scale-105'
-                                        : 'border-transparent opacity-30 hover:opacity-80'
-                                    }`}
-                                  />
-                                ))}
-                              </div>
+                              {(editableScope === 'ALL' || editableScope === instId) && (
+                                <div
+                                  className="flex items-center gap-1"
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  {(['hijau', 'kuning', 'merah'] as IndicatorStatus[]).map((st) => (
+                                    <button
+                                      key={st}
+                                      type="button"
+                                      title={`Ubah ke ${STATUS_META[st].label}`}
+                                      aria-label={`Ubah status ${indicator.label} ${instId} ke ${STATUS_META[st].label}`}
+                                      onClick={() => onQuickStatusChange(instId, indicator.id, st)}
+                                      className={`h-4 w-4 rounded-sm border transition-transform ${
+                                        STATUS_META[st].dotColor
+                                      } ${
+                                        cell.status === st
+                                          ? 'border-slate-900 scale-105'
+                                          : 'border-transparent opacity-30 hover:opacity-80'
+                                      }`}
+                                    />
+                                  ))}
+                                </div>
+                              )}
                             </div>
 
                             <p className="line-clamp-3 text-xs leading-relaxed text-slate-700">

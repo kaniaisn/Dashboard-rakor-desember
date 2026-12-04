@@ -1,0 +1,187 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Explicitly authorized foundation admin user document.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "createdAt"]
+    },
+    "InviteCode": {
+      "title": "InviteCode",
+      "description": "Access invitation code allowing an institution head to join the shared YALESEN workspace.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 4, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["ketua", "TKQ", "SDIT", "MDTU"] },
+        "label": { "type": "string", "maxLength": 120 },
+        "emailHint": { "type": "string", "maxLength": 120 },
+        "active": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "role", "label", "emailHint", "active", "createdBy", "createdAt", "updatedAt"]
+    },
+    "WorkspaceMember": {
+      "title": "WorkspaceMember",
+      "description": "Authenticated YALESEN team member profile and institution role.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["ketua", "TKQ", "SDIT", "MDTU"] },
+        "inviteCode": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "inviteCode", "createdAt", "updatedAt"]
+    },
+    "InstitutionProfile": {
+      "title": "InstitutionProfile",
+      "description": "Institution metadata and quality evaluation (Bagian II & III) for TKQ, SDIT, or MDTU.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "enum": ["TKQ", "SDIT", "MDTU"] },
+        "shortName": { "type": "string", "maxLength": 20 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "focusSpmb": { "type": "string", "maxLength": 400 },
+        "headName": { "type": "string", "maxLength": 120 },
+        "rakorAttendance": { "type": "string", "maxLength": 120 },
+        "reportDate": { "type": "string", "maxLength": 60 },
+        "strengths": { "type": "array", "description": "Bounded list of up to 5 strengths." },
+        "challenges": { "type": "array", "description": "Bounded list of up to 5 challenges." },
+        "priorities": { "type": "array", "description": "Bounded list of up to 5 priorities." },
+        "advantagesForSpmb": { "type": "array", "description": "Bounded list of up to 5 SPMB advantages." },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "shortName",
+        "fullName",
+        "focusSpmb",
+        "headName",
+        "rakorAttendance",
+        "reportDate",
+        "strengths",
+        "challenges",
+        "priorities",
+        "advantagesForSpmb",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "MonitoringCell": {
+      "title": "MonitoringCell",
+      "description": "Single indicator cell in the 8x3 monitoring matrix.",
+      "type": "object",
+      "properties": {
+        "institutionId": { "type": "string", "enum": ["TKQ", "SDIT", "MDTU"] },
+        "indicatorId": {
+          "type": "string",
+          "enum": [
+            "tupoksi",
+            "kedisiplinan",
+            "administrasi_spj",
+            "mutu_pembelajaran",
+            "dokumentasi_portofolio",
+            "persiapan_spmb",
+            "rencana_aksi",
+            "laporan_yayasan"
+          ]
+        },
+        "status": { "type": "string", "enum": ["hijau", "kuning", "merah"] },
+        "summary": { "type": "string", "maxLength": 1000 },
+        "actionRequired": { "type": "string", "maxLength": 1000 },
+        "pic": { "type": "string", "maxLength": 120 },
+        "deadline": { "type": "string", "maxLength": 80 },
+        "evidence": { "type": "string", "maxLength": 500 },
+        "lastUpdated": { "type": "string", "maxLength": 60 },
+        "reviewerNote": { "type": "string", "maxLength": 1000 },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "institutionId",
+        "indicatorId",
+        "status",
+        "summary",
+        "actionRequired",
+        "pic",
+        "deadline",
+        "evidence",
+        "lastUpdated",
+        "reviewerNote",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "InstitutionLog": {
+      "title": "InstitutionLog",
+      "description": "Bounded lists of action plans, foundation support requests, and weekly updates for an institution.",
+      "type": "object",
+      "properties": {
+        "institutionId": { "type": "string", "enum": ["TKQ", "SDIT", "MDTU"] },
+        "actionPlans": { "type": "array", "description": "Bounded up to 30 action plans." },
+        "supportRequests": { "type": "array", "description": "Bounded up to 20 support requests." },
+        "weeklyUpdates": { "type": "array", "description": "Bounded up to 30 weekly updates." },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "institutionId",
+        "actionPlans",
+        "supportRequests",
+        "weeklyUpdates",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "MonitoringTimeline": {
+      "title": "MonitoringTimeline",
+      "description": "Five-stage remote monitoring workflow managed by the Foundation Chair.",
+      "type": "object",
+      "properties": {
+        "stages": { "type": "array", "description": "Bounded up to 10 monitoring stages." },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["stages", "updatedBy", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Explicit foundation admin registry."
+    },
+    "/invites/{inviteCode}": {
+      "schema": { "$ref": "#/entities/InviteCode" },
+      "description": "Access codes allowing institution heads to join the workspace."
+    },
+    "/members/{uid}": {
+      "schema": { "$ref": "#/entities/WorkspaceMember" },
+      "description": "Authenticated YALESEN team member profiles and roles."
+    },
+    "/institutions/{institutionId}": {
+      "schema": { "$ref": "#/entities/InstitutionProfile" },
+      "description": "Institution profile and Bagian II-III evaluation for TKQ, SDIT, and MDTU."
+    },
+    "/cells/{cellId}": {
+      "schema": { "$ref": "#/entities/MonitoringCell" },
+      "description": "24 monitoring cells keyed by institutionId_indicatorId."
+    },
+    "/institutionLogs/{institutionId}": {
+      "schema": { "$ref": "#/entities/InstitutionLog" },
+      "description": "Action plans, support requests, and weekly progress logs per institution."
+    },
+    "/monitoring/{docId}": {
+      "schema": { "$ref": "#/entities/MonitoringTimeline" },
+      "description": "Chairman remote monitoring workflow stages (docId = timeline)."
+    }
+  }
+}

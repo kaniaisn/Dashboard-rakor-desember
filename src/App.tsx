@@ -1,14 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
+import { User, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
 import {
   BookOpen,
   Building2,
   CalendarCheck,
   Download,
   FileSpreadsheet,
+  KeyRound,
   LayoutGrid,
+  LogIn,
+  LogOut,
   Menu,
   RotateCcw,
   Upload,
+  Users,
   X,
 } from 'lucide-react';
 import {
@@ -28,6 +33,21 @@ import {
   makeCellKey,
 } from './data/monitoringData';
 import { exportMatrixToCsv, exportMatrixToExcel } from './utils/exportReports';
+import { auth, googleProvider } from './firebase';
+import {
+  WorkspaceMember,
+  fetchCurrentMember,
+  isBootstrapAdminEmail,
+  redeemInviteCode,
+  saveCellToFirestore,
+  saveInstitutionInfoToFirestore,
+  saveInstitutionLogsToFirestore,
+  saveTimelineToFirestore,
+  seedInitialDatabaseIfNeeded,
+  subscribeToMonitoringState,
+} from './services/firestoreSync';
+import { AuthGate } from './components/AuthGate';
+import { TeamAccessModal } from './components/TeamAccessModal';
 import { MatrixView } from './components/MatrixView';
 import { InstitutionDetailView } from './components/InstitutionDetailView';
 import { TimelineMonitoringView } from './components/TimelineMonitoringView';
@@ -47,7 +67,7 @@ const NAV_ITEMS: { id: NavTab; label: string; icon: typeof LayoutGrid }[] = [
 
 const INSTITUTION_IDS: InstitutionId[] = ['TKQ', 'SDIT', 'MDTU'];
 
-function loadInitialState(): MonitoringState {
+function loadLocalState(): MonitoringState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return INITIAL_MONITORING_STATE;
@@ -62,31 +82,192 @@ function loadInitialState(): MonitoringState {
 }
 
 export default function App() {
-  const [state, setState] = useState<MonitoringState>(loadInitialState);
+  const [user, setUser] = useState<User | null>(null);
+  const [member, setMember] = useState<WorkspaceMember | null>(null);
+  const [authActionLoading, setAuthActionLoading] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [syncError, setSyncError] = useState<Error | null>(null);
+
+  const [state, setState] = useState<MonitoringState>(loadLocalState);
   const [activeTab, setActiveTab] = useState<NavTab>('matrix');
   const [selectedInstitution, setSelectedInstitution] = useState<InstitutionId>('TKQ');
   const [activeCellKey, setActiveCellKey] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [resetting, setResetting] = useState(false);
+  const [teamModalOpen, setTeamModalOpen] = useState(false);
   const [importNotice, setImportNotice] = useState<{
     type: 'success' | 'error';
     text: string;
   } | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
+  // Listen to Firebase Auth state (non-blocking — dashboard opens immediately)
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // Ignore storage quota errors cleanly
+    let active = true;
+    const unsub = onAuthStateChanged(auth, async (nextUser) => {
+      if (!active) return;
+      setUser(nextUser);
+      setAuthError(null);
+
+      if (!nextUser) {
+        setMember(null);
+        return;
+      }
+
+      try {
+        const fetched = await fetchCurrentMember(nextUser);
+        if (!active) return;
+        setMember(fetched);
+        if (fetched) {
+          setAuthModalOpen(false);
+          if (fetched.role !== 'ketua') {
+            setSelectedInstitution(fetched.role);
+          }
+        }
+      } catch {
+        // Keep dashboard usable locally even if member lookup fails
+      }
+    });
+
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, []);
+
+  // Subscribe immediately to live Firestore data (no login wall required to view)
+  useEffect(() => {
+    const unsubscribe = subscribeToMonitoringState(
+      (updater) => setState(updater),
+      () => {},
+      () => {
+        // Fallback gracefully to local/initial state if offline or unseeded
+      }
+    );
+    return unsubscribe;
+  }, []);
+
+  // Auto-seed Firestore once when Ketua Yayasan / Admin signs in
+  useEffect(() => {
+    if (!user || !member) return;
+    if (member.role === 'ketua' || isBootstrapAdminEmail(user.email)) {
+      void seedInitialDatabaseIfNeeded(user.uid, false).catch(() => {});
     }
-  }, [state]);
+  }, [user, member]);
+
+  // Keep local backup for seamless direct/offline edits when not signed into cloud role
+  useEffect(() => {
+    if (!user || !member) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        // Ignore storage quota errors
+      }
+    }
+  }, [state, user, member]);
+
+  if (syncError) {
+    throw syncError;
+  }
+
+  const runCloudWrite = async (fn: () => Promise<void>) => {
+    try {
+      await fn();
+    } catch (err) {
+      setSyncError(err instanceof Error ? err : new Error(String(err)));
+    }
+  };
+
+  const isCloudAuthorized = Boolean(user && member);
+  const isBootstrapAdmin = isBootstrapAdminEmail(user?.email);
+  const isKetua = isCloudAuthorized
+    ? member?.role === 'ketua' || isBootstrapAdmin
+    : true;
+
+  const editableScope: 'ALL' | InstitutionId = isCloudAuthorized
+    ? isKetua || member?.role === 'ketua'
+      ? 'ALL'
+      : member!.role
+    : 'ALL';
+
+  const canEditInstitution = (instId: InstitutionId) => {
+    if (!isCloudAuthorized) return true;
+    return isKetua || member?.role === instId;
+  };
+
+  const roleLabel = !user
+    ? 'Mode Langsung · Pemantauan Jarak Jauh'
+    : !member
+      ? 'Akun Google Belum Diaktivasi'
+      : member.role === 'ketua'
+        ? 'Ketua Yayasan · Sinkron Cloud'
+        : `Kepala ${member.role} · Sinkron Cloud`;
+
+  const handleGoogleLogin = async () => {
+    setAuthActionLoading(true);
+    setAuthError(null);
+    try {
+      const cred = await signInWithPopup(auth, googleProvider);
+      const fetched = await fetchCurrentMember(cred.user);
+      setMember(fetched);
+      if (fetched) {
+        setAuthModalOpen(false);
+        if (fetched.role !== 'ketua') {
+          setSelectedInstitution(fetched.role);
+        }
+      } else {
+        setAuthModalOpen(true);
+      }
+    } catch (error) {
+      const code = (error as { code?: string })?.code ?? '';
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        setAuthError(null);
+      } else if (code === 'auth/unauthorized-domain') {
+        setAuthError(
+          'Domain ini belum terdaftar di Firebase Console (Authentication -> Authorized domains).'
+        );
+        setAuthModalOpen(true);
+      } else if (code === 'auth/popup-blocked') {
+        setAuthError('Popup login diblokir browser. Izinkan popup untuk menyinkronkan ke cloud.');
+        setAuthModalOpen(true);
+      } else {
+        setAuthError('Gagal masuk dengan Google. Anda tetap dapat menggunakan mode lokal.');
+        setAuthModalOpen(true);
+      }
+    } finally {
+      setAuthActionLoading(false);
+    }
+  };
+
+  const handleRedeemCode = async (code: string): Promise<string | null> => {
+    if (!user) return 'Silakan masuk dengan Google terlebih dahulu.';
+    const result = await redeemInviteCode(user, code);
+    if (result.ok) {
+      setMember(result.member);
+      setAuthModalOpen(false);
+      if (result.member.role !== 'ketua') {
+        setSelectedInstitution(result.member.role);
+      }
+      return null;
+    }
+    return result.message;
+  };
+
+  const handleLogout = async () => {
+    setTeamModalOpen(false);
+    setConfirmReset(false);
+    setAuthModalOpen(false);
+    await signOut(auth);
+  };
 
   const handleSelectCell = (institutionId: InstitutionId, indicatorId: string) => {
     setActiveCellKey(makeCellKey(institutionId, indicatorId));
   };
 
-  const handleSaveCell = (updated: CellRecord) => {
+  const handleSaveCell = async (updated: CellRecord) => {
+    if (!canEditInstitution(updated.institutionId)) return;
     const key = makeCellKey(updated.institutionId, updated.indicatorId);
     setState((prev) => ({
       ...prev,
@@ -95,35 +276,44 @@ export default function App() {
         [key]: updated,
       },
     }));
+    if (isCloudAuthorized && user) {
+      await runCloudWrite(() => saveCellToFirestore(updated, user.uid, isKetua));
+    }
   };
 
-  const handleQuickStatusChange = (
+  const handleQuickStatusChange = async (
     institutionId: InstitutionId,
     indicatorId: string,
     status: IndicatorStatus
   ) => {
+    if (!canEditInstitution(institutionId)) return;
     const key = makeCellKey(institutionId, indicatorId);
+    const existing = state.cells[key];
+    if (!existing) return;
+
     const todayFormatted = new Intl.DateTimeFormat('id-ID', {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
     }).format(new Date());
 
-    setState((prev) => {
-      const existing = prev.cells[key];
-      if (!existing) return prev;
-      return {
-        ...prev,
-        cells: {
-          ...prev.cells,
-          [key]: {
-            ...existing,
-            status,
-            lastUpdated: todayFormatted,
-          },
-        },
-      };
-    });
+    const nextCell: CellRecord = {
+      ...existing,
+      status,
+      lastUpdated: todayFormatted,
+    };
+
+    setState((prev) => ({
+      ...prev,
+      cells: {
+        ...prev.cells,
+        [key]: nextCell,
+      },
+    }));
+
+    if (isCloudAuthorized && user) {
+      await runCloudWrite(() => saveCellToFirestore(nextCell, user.uid, isKetua));
+    }
   };
 
   const handleOpenInstitution = (institutionId: InstitutionId) => {
@@ -132,7 +322,8 @@ export default function App() {
     setMobileMenuOpen(false);
   };
 
-  const handleUpdateInstitutionInfo = (id: InstitutionId, updated: InstitutionInfo) => {
+  const handleUpdateInstitutionInfo = async (id: InstitutionId, updated: InstitutionInfo) => {
+    if (!canEditInstitution(id)) return;
     setState((prev) => ({
       ...prev,
       institutions: {
@@ -140,6 +331,9 @@ export default function App() {
         [id]: updated,
       },
     }));
+    if (isCloudAuthorized && user) {
+      await runCloudWrite(() => saveInstitutionInfoToFirestore(id, updated, user.uid));
+    }
   };
 
   const handleExportInstitutionJson = (institutionId: InstitutionId) => {
@@ -192,46 +386,72 @@ export default function App() {
       }
 
       const instId = parsed.institutionId;
+      if (!canEditInstitution(instId)) {
+        setImportNotice({
+          type: 'error',
+          text: `Anda login sebagai Kepala ${member?.role}. Anda hanya dapat mengimpor berkas untuk lembaga ${member?.role}.`,
+        });
+        return;
+      }
 
-      setState((prev) => {
-        const nextCells = { ...prev.cells };
-        for (const cell of parsed.cells) {
-          if (cell.institutionId === instId && cell.indicatorId) {
-            nextCells[makeCellKey(instId, cell.indicatorId)] = cell;
-          }
+      const nextCells = { ...state.cells };
+      const cellsToPersist: CellRecord[] = [];
+      for (const cell of parsed.cells) {
+        if (cell.institutionId === instId && cell.indicatorId) {
+          nextCells[makeCellKey(instId, cell.indicatorId)] = cell;
+          cellsToPersist.push(cell);
         }
+      }
 
-        const otherActions = prev.actionPlans.filter((a) => a.institutionId !== instId);
-        const importedActions = (parsed.actionPlans ?? []).filter(
-          (a) => a.institutionId === instId
-        );
+      const nextInstitution = parsed.institution ?? state.institutions[instId];
+      const otherActions = state.actionPlans.filter((a) => a.institutionId !== instId);
+      const importedActions = (parsed.actionPlans ?? []).filter(
+        (a) => a.institutionId === instId
+      );
+      const otherSupports = state.supportRequests.filter((s) => s.institutionId !== instId);
+      const importedSupports = (parsed.supportRequests ?? []).filter(
+        (s) => s.institutionId === instId
+      );
+      const otherWeekly = state.weeklyUpdates.filter((w) => w.institutionId !== instId);
+      const importedWeekly = (parsed.weeklyUpdates ?? []).filter(
+        (w) => w.institutionId === instId
+      );
 
-        const otherSupports = prev.supportRequests.filter((s) => s.institutionId !== instId);
-        const importedSupports = (parsed.supportRequests ?? []).filter(
-          (s) => s.institutionId === instId
-        );
+      const nextActionPlans = [...importedActions, ...otherActions];
+      const nextSupportRequests = [...importedSupports, ...otherSupports];
+      const nextWeeklyUpdates = [...importedWeekly, ...otherWeekly];
 
-        const otherWeekly = prev.weeklyUpdates.filter((w) => w.institutionId !== instId);
-        const importedWeekly = (parsed.weeklyUpdates ?? []).filter(
-          (w) => w.institutionId === instId
-        );
+      setState((prev) => ({
+        ...prev,
+        institutions: {
+          ...prev.institutions,
+          [instId]: nextInstitution,
+        },
+        cells: nextCells,
+        actionPlans: nextActionPlans,
+        supportRequests: nextSupportRequests,
+        weeklyUpdates: nextWeeklyUpdates,
+      }));
 
-        return {
-          ...prev,
-          institutions: {
-            ...prev.institutions,
-            [instId]: parsed.institution ?? prev.institutions[instId],
-          },
-          cells: nextCells,
-          actionPlans: [...importedActions, ...otherActions],
-          supportRequests: [...importedSupports, ...otherSupports],
-          weeklyUpdates: [...importedWeekly, ...otherWeekly],
-        };
-      });
+      if (isCloudAuthorized && user) {
+        await Promise.all([
+          saveInstitutionInfoToFirestore(instId, nextInstitution, user.uid),
+          ...cellsToPersist.map((cell) => saveCellToFirestore(cell, user.uid, isKetua)),
+          saveInstitutionLogsToFirestore(
+            instId,
+            nextActionPlans,
+            nextSupportRequests,
+            nextWeeklyUpdates,
+            user.uid
+          ),
+        ]);
+      }
 
       setImportNotice({
         type: 'success',
-        text: `Laporan ${instId} berhasil digabungkan ke dashboard Ketua Yayasan.`,
+        text: isCloudAuthorized
+          ? `Laporan ${instId} berhasil digabungkan dan disimpan ke Firebase.`
+          : `Laporan ${instId} berhasil digabungkan ke dashboard.`,
       });
       setTimeout(() => setImportNotice(null), 5000);
     } catch {
@@ -242,101 +462,175 @@ export default function App() {
     }
   };
 
-  const handleAddActionPlan = (item: Omit<ActionPlanItem, 'id'>) => {
+  const handleAddActionPlan = async (item: Omit<ActionPlanItem, 'id'>) => {
+    if (!canEditInstitution(item.institutionId)) return;
     const newItem: ActionPlanItem = {
       ...item,
       id: `ap-${Date.now()}`,
     };
+    const nextActionPlans = [newItem, ...state.actionPlans];
     setState((prev) => ({
       ...prev,
-      actionPlans: [newItem, ...prev.actionPlans],
+      actionPlans: nextActionPlans,
     }));
+    if (isCloudAuthorized && user) {
+      await saveInstitutionLogsToFirestore(
+        item.institutionId,
+        nextActionPlans,
+        state.supportRequests,
+        state.weeklyUpdates,
+        user.uid
+      );
+    }
   };
 
-  const handleUpdateActionStatus = (id: string, status: IndicatorStatus) => {
+  const handleUpdateActionStatus = async (id: string, status: IndicatorStatus) => {
+    const target = state.actionPlans.find((p) => p.id === id);
+    if (!target || !canEditInstitution(target.institutionId)) return;
+    const nextActionPlans = state.actionPlans.map((p) => (p.id === id ? { ...p, status } : p));
     setState((prev) => ({
       ...prev,
-      actionPlans: prev.actionPlans.map((p) => (p.id === id ? { ...p, status } : p)),
+      actionPlans: nextActionPlans,
     }));
+    if (isCloudAuthorized && user) {
+      await saveInstitutionLogsToFirestore(
+        target.institutionId,
+        nextActionPlans,
+        state.supportRequests,
+        state.weeklyUpdates,
+        user.uid
+      );
+    }
   };
 
-  const handleDeleteActionPlan = (id: string) => {
+  const handleDeleteActionPlan = async (id: string) => {
+    const target = state.actionPlans.find((p) => p.id === id);
+    if (!target || !canEditInstitution(target.institutionId)) return;
+    const nextActionPlans = state.actionPlans.filter((p) => p.id !== id);
     setState((prev) => ({
       ...prev,
-      actionPlans: prev.actionPlans.filter((p) => p.id !== id),
+      actionPlans: nextActionPlans,
     }));
+    if (isCloudAuthorized && user) {
+      await saveInstitutionLogsToFirestore(
+        target.institutionId,
+        nextActionPlans,
+        state.supportRequests,
+        state.weeklyUpdates,
+        user.uid
+      );
+    }
   };
 
-  const handleToggleSupportResolved = (id: string) => {
+  const handleToggleSupportResolved = async (id: string) => {
+    if (!isKetua) return;
+    const target = state.supportRequests.find((s) => s.id === id);
+    if (!target) return;
+    const nextSupports = state.supportRequests.map((s) =>
+      s.id === id ? { ...s, resolved: !s.resolved } : s
+    );
     setState((prev) => ({
       ...prev,
-      supportRequests: prev.supportRequests.map((s) =>
-        s.id === id ? { ...s, resolved: !s.resolved } : s
-      ),
+      supportRequests: nextSupports,
     }));
+    if (isCloudAuthorized && user) {
+      await saveInstitutionLogsToFirestore(
+        target.institutionId,
+        state.actionPlans,
+        nextSupports,
+        state.weeklyUpdates,
+        user.uid
+      );
+    }
   };
 
-  const handleAddSupportRequest = (item: Omit<SupportRequestItem, 'id'>) => {
+  const handleAddSupportRequest = async (item: Omit<SupportRequestItem, 'id'>) => {
+    if (!canEditInstitution(item.institutionId)) return;
     const newItem: SupportRequestItem = {
       ...item,
       id: `sr-${Date.now()}`,
     };
+    const nextSupports = [newItem, ...state.supportRequests];
     setState((prev) => ({
       ...prev,
-      supportRequests: [newItem, ...prev.supportRequests],
+      supportRequests: nextSupports,
     }));
+    if (isCloudAuthorized && user) {
+      await saveInstitutionLogsToFirestore(
+        item.institutionId,
+        state.actionPlans,
+        nextSupports,
+        state.weeklyUpdates,
+        user.uid
+      );
+    }
   };
 
-  const handleToggleDeliverable = (stageId: string, deliverableId: string) => {
-    setState((prev) => ({
-      ...prev,
-      stages: prev.stages.map((stage) => {
-        if (stage.id !== stageId) return stage;
-        const updatedDeliverables = stage.deliverables.map((d) =>
-          d.id === deliverableId ? { ...d, done: !d.done } : d
-        );
-        const allDone = updatedDeliverables.every((d) => d.done);
-        return {
-          ...stage,
-          deliverables: updatedDeliverables,
-          completed: allDone,
-        };
-      }),
-    }));
+  const handleToggleDeliverable = async (stageId: string, deliverableId: string) => {
+    if (!isKetua) return;
+    const nextStages = state.stages.map((stage) => {
+      if (stage.id !== stageId) return stage;
+      const updatedDeliverables = stage.deliverables.map((d) =>
+        d.id === deliverableId ? { ...d, done: !d.done } : d
+      );
+      const allDone = updatedDeliverables.every((d) => d.done);
+      return {
+        ...stage,
+        deliverables: updatedDeliverables,
+        completed: allDone,
+      };
+    });
+    setState((prev) => ({ ...prev, stages: nextStages }));
+    if (isCloudAuthorized && user) {
+      await saveTimelineToFirestore(nextStages, user.uid);
+    }
   };
 
-  const handleToggleStageCompleted = (stageId: string) => {
-    setState((prev) => ({
-      ...prev,
-      stages: prev.stages.map((stage) => {
-        if (stage.id !== stageId) return stage;
-        const nextCompleted = !stage.completed;
-        return {
-          ...stage,
-          completed: nextCompleted,
-          deliverables: stage.deliverables.map((d) => ({ ...d, done: nextCompleted })),
-        };
-      }),
-    }));
+  const handleToggleStageCompleted = async (stageId: string) => {
+    if (!isKetua) return;
+    const nextStages = state.stages.map((stage) => {
+      if (stage.id !== stageId) return stage;
+      const nextCompleted = !stage.completed;
+      return {
+        ...stage,
+        completed: nextCompleted,
+        deliverables: stage.deliverables.map((d) => ({ ...d, done: nextCompleted })),
+      };
+    });
+    setState((prev) => ({ ...prev, stages: nextStages }));
+    if (isCloudAuthorized && user) {
+      await saveTimelineToFirestore(nextStages, user.uid);
+    }
   };
 
-  const handleAddWeeklyUpdate = (update: {
+  const handleAddWeeklyUpdate = async (update: {
     date: string;
     institutionId: InstitutionId;
     author: string;
     progress: string;
     blocker: string;
   }) => {
+    if (!canEditInstitution(update.institutionId)) return;
+    const nextWeekly = [
+      {
+        id: `wu-${Date.now()}`,
+        ...update,
+      },
+      ...state.weeklyUpdates,
+    ];
     setState((prev) => ({
       ...prev,
-      weeklyUpdates: [
-        {
-          id: `wu-${Date.now()}`,
-          ...update,
-        },
-        ...prev.weeklyUpdates,
-      ],
+      weeklyUpdates: nextWeekly,
     }));
+    if (isCloudAuthorized && user) {
+      await saveInstitutionLogsToFirestore(
+        update.institutionId,
+        state.actionPlans,
+        state.supportRequests,
+        nextWeekly,
+        user.uid
+      );
+    }
   };
 
   const handleExportCsv = () => {
@@ -347,11 +641,21 @@ export default function App() {
     await exportMatrixToExcel(state);
   };
 
-  const handleResetData = () => {
-    setState(INITIAL_MONITORING_STATE);
-    localStorage.removeItem(STORAGE_KEY);
-    setConfirmReset(false);
-    setActiveCellKey(null);
+  const handleResetData = async () => {
+    if (!isKetua) return;
+    setResetting(true);
+    try {
+      if (isCloudAuthorized && user) {
+        await seedInitialDatabaseIfNeeded(user.uid, true);
+      } else {
+        localStorage.removeItem(STORAGE_KEY);
+      }
+      setState(INITIAL_MONITORING_STATE);
+      setConfirmReset(false);
+      setActiveCellKey(null);
+    } finally {
+      setResetting(false);
+    }
   };
 
   const activeCell = activeCellKey ? state.cells[activeCellKey] ?? null : null;
@@ -440,7 +744,7 @@ export default function App() {
             })}
           </div>
 
-          <div className="mt-4 pt-3 border-t border-slate-100">
+          <div className="mt-4 border-t border-slate-100 pt-3">
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
@@ -450,49 +754,107 @@ export default function App() {
               <span>Impor Laporan (.json)</span>
             </button>
             <p className="mt-1.5 text-[11px] leading-snug text-slate-500">
-              Gabungkan berkas kiriman Kepala TKQ, SDIT, atau MDTU.
+              {isKetua
+                ? 'Gabungkan berkas kiriman Kepala TKQ, SDIT, atau MDTU.'
+                : `Muat berkas cadangan untuk lembaga ${member?.role ?? ''}.`}
             </p>
           </div>
         </div>
       </div>
 
-      {/* Footer Utility: Chairman identity & Reset */}
+      {/* Footer Utility: Identity, Optional Cloud Sync & Reset */}
       <div className="border-t border-slate-200 px-5 py-4">
-        <div className="text-xs font-medium text-slate-900">Yati Supriati, SKM., M.Pd.</div>
-        <div className="text-[11px] text-slate-500">Ketua Yayasan · Pemantauan Jarak Jauh</div>
+        <div className="truncate text-xs font-semibold text-slate-900">
+          {member?.displayName ?? user?.displayName ?? 'Yati Supriati, SKM., M.Pd.'}
+        </div>
+        <div className="text-[11px] font-medium text-teal-800">{roleLabel}</div>
+        {user?.email && <div className="truncate text-[11px] text-slate-500">{user.email}</div>}
 
-        <div className="mt-3 pt-3 border-t border-slate-100">
-          {!confirmReset ? (
+        <div className="mt-3 space-y-2 border-t border-slate-100 pt-3">
+          {!user && (
             <button
               type="button"
-              onClick={() => setConfirmReset(true)}
-              className="inline-flex items-center gap-1.5 text-xs text-slate-500 transition-colors hover:text-slate-900"
+              disabled={authActionLoading}
+              onClick={handleGoogleLogin}
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-60"
             >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Reset ke Data Awal RAKOR</span>
+              <LogIn className="h-3.5 w-3.5 text-teal-800" aria-hidden="true" />
+              <span>{authActionLoading ? 'Menghubungkan...' : 'Masuk Google (Sinkron Cloud)'}</span>
             </button>
-          ) : (
-            <div className="space-y-2 rounded-md border border-slate-200 bg-slate-50 p-2.5">
-              <p className="text-[11px] text-slate-700">
-                Kembalikan semua status ke kondisi awal RAKOR 5 Des 2026?
-              </p>
-              <div className="flex items-center gap-2">
+          )}
+
+          {user && !member && (
+            <button
+              type="button"
+              onClick={() => setAuthModalOpen(true)}
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-teal-700 bg-teal-50 px-2.5 py-1.5 text-xs font-medium text-teal-900 transition-colors hover:bg-teal-100"
+            >
+              <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Aktifkan Kode Lembaga</span>
+            </button>
+          )}
+
+          {isCloudAuthorized && isBootstrapAdmin && (
+            <button
+              type="button"
+              onClick={() => {
+                setTeamModalOpen(true);
+                setMobileMenuOpen(false);
+              }}
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
+            >
+              <Users className="h-3.5 w-3.5 text-teal-800" aria-hidden="true" />
+              <span>Kelola Akses Tim</span>
+            </button>
+          )}
+
+          {isKetua && (
+            <>
+              {!confirmReset ? (
                 <button
                   type="button"
-                  onClick={handleResetData}
-                  className="rounded bg-red-600 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-red-700"
+                  onClick={() => setConfirmReset(true)}
+                  className="inline-flex items-center gap-1.5 text-xs text-slate-500 transition-colors hover:text-slate-900"
                 >
-                  Ya, Reset
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Reset ke Data Awal RAKOR</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirmReset(false)}
-                  className="rounded border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50"
-                >
-                  Batal
-                </button>
-              </div>
-            </div>
+              ) : (
+                <div className="space-y-2 rounded-md border border-slate-200 bg-slate-50 p-2.5">
+                  <p className="text-[11px] text-slate-700">
+                    Kembalikan semua status ke kondisi awal RAKOR 5 Des 2026?
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={resetting}
+                      onClick={handleResetData}
+                      className="rounded bg-red-600 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-red-700 disabled:opacity-60"
+                    >
+                      {resetting ? 'Mereset...' : 'Ya, Reset'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmReset(false)}
+                      className="rounded border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50"
+                    >
+                      Batal
+                    </button>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+
+          {user && (
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex w-full items-center gap-1.5 pt-1 text-xs text-slate-500 transition-colors hover:text-red-700"
+            >
+              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Keluar Akun</span>
+            </button>
           )}
         </div>
       </div>
@@ -600,6 +962,7 @@ export default function App() {
               <MatrixView
                 cells={state.cells}
                 stages={state.stages}
+                editableScope={editableScope}
                 onSelectCell={handleSelectCell}
                 onQuickStatusChange={handleQuickStatusChange}
                 onOpenInstitution={handleOpenInstitution}
@@ -616,6 +979,8 @@ export default function App() {
                 cells={state.cells}
                 actionPlans={state.actionPlans}
                 supportRequests={state.supportRequests}
+                canEditInstitution={canEditInstitution(selectedInstitution)}
+                canResolveSupport={isKetua}
                 onSelectCell={handleSelectCell}
                 onUpdateInstitutionInfo={handleUpdateInstitutionInfo}
                 onAddActionPlan={handleAddActionPlan}
@@ -635,6 +1000,8 @@ export default function App() {
               <TimelineMonitoringView
                 stages={state.stages}
                 weeklyUpdates={state.weeklyUpdates}
+                canEditStages={isKetua}
+                allowedInstitutionForWeekly={editableScope}
                 onToggleDeliverable={handleToggleDeliverable}
                 onToggleStageCompleted={handleToggleStageCompleted}
                 onAddWeeklyUpdate={handleAddWeeklyUpdate}
@@ -663,9 +1030,34 @@ export default function App() {
         cell={activeCell}
         indicator={activeIndicator}
         institution={activeInstitution}
+        canEditCell={activeCell ? canEditInstitution(activeCell.institutionId) : false}
+        canEditReviewerNote={isKetua}
         onClose={() => setActiveCellKey(null)}
         onSave={handleSaveCell}
       />
+
+      {/* Optional Cloud Sign-In / Invite Code Modal */}
+      {authModalOpen && (
+        <AuthGate
+          mode={user ? 'activate' : 'login'}
+          user={user}
+          loading={authActionLoading}
+          authError={authError}
+          onGoogleLogin={handleGoogleLogin}
+          onRedeemCode={handleRedeemCode}
+          onLogout={handleLogout}
+          onClose={() => setAuthModalOpen(false)}
+        />
+      )}
+
+      {/* Team Access & Invite Code Modal (Admin only) */}
+      {isCloudAuthorized && isBootstrapAdmin && user && (
+        <TeamAccessModal
+          open={teamModalOpen}
+          currentUid={user.uid}
+          onClose={() => setTeamModalOpen(false)}
+        />
+      )}
     </div>
   );
 }

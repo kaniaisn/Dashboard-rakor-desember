@@ -1,0 +1,312 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: default deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Helpers ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrapAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'kaniaisnaeni723@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin() ||
+        (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isMember() {
+      return isVerifiedUser() && exists(/databases/$(database)/documents/members/$(request.auth.uid));
+    }
+
+    function memberRole() {
+      return get(/databases/$(database)/documents/members/$(request.auth.uid)).data.role;
+    }
+
+    function isKetuaRole() {
+      return isMember() && memberRole() == 'ketua';
+    }
+
+    function isElevated() {
+      return isAdmin() || isKetuaRole();
+    }
+
+    function isInstitutionMember(institutionId) {
+      return isMember() && memberRole() == institutionId;
+    }
+
+    function isStringBounded(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isStringArrayBounded(arr, maxItems) {
+      return arr is list && arr.size() <= maxItems && (arr.size() == 0 || arr[0] is string);
+    }
+
+    function isMapArrayBounded(arr, maxItems) {
+      return arr is list && arr.size() <= maxItems && (arr.size() == 0 || arr[0] is map);
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidAdminUser(data, uid) {
+      return data.keys().hasAll(['uid', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'createdAt']) &&
+        data.uid == uid &&
+        isValidId(data.uid) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidInviteCode(data, inviteCode) {
+      return data.keys().hasAll(['code', 'role', 'label', 'emailHint', 'active', 'createdBy', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['code', 'role', 'label', 'emailHint', 'active', 'createdBy', 'createdAt', 'updatedAt']) &&
+        data.code == inviteCode &&
+        isStringBounded(data.code, 4, 64) &&
+        data.code.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.role in ['ketua', 'TKQ', 'SDIT', 'MDTU'] &&
+        isStringBounded(data.label, 1, 120) &&
+        isStringBounded(data.emailHint, 0, 120) &&
+        data.active is bool &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidMember(data, uid) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'inviteCode', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'inviteCode', 'createdAt', 'updatedAt']) &&
+        data.uid == uid &&
+        isValidId(data.uid) &&
+        isStringBounded(data.email, 3, 160) &&
+        isStringBounded(data.displayName, 1, 120) &&
+        data.role in ['ketua', 'TKQ', 'SDIT', 'MDTU'] &&
+        isStringBounded(data.inviteCode, 1, 64) &&
+        data.inviteCode.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.createdAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidInstitution(data, institutionId) {
+      return data.keys().hasAll([
+          'id', 'shortName', 'fullName', 'focusSpmb', 'headName',
+          'rakorAttendance', 'reportDate', 'strengths', 'challenges',
+          'priorities', 'advantagesForSpmb', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'shortName', 'fullName', 'focusSpmb', 'headName',
+          'rakorAttendance', 'reportDate', 'strengths', 'challenges',
+          'priorities', 'advantagesForSpmb', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.id == institutionId &&
+        data.id in ['TKQ', 'SDIT', 'MDTU'] &&
+        isStringBounded(data.shortName, 1, 20) &&
+        isStringBounded(data.fullName, 1, 120) &&
+        isStringBounded(data.focusSpmb, 1, 400) &&
+        isStringBounded(data.headName, 1, 120) &&
+        isStringBounded(data.rakorAttendance, 1, 120) &&
+        isStringBounded(data.reportDate, 1, 60) &&
+        isStringArrayBounded(data.strengths, 5) &&
+        isStringArrayBounded(data.challenges, 5) &&
+        isStringArrayBounded(data.priorities, 5) &&
+        isStringArrayBounded(data.advantagesForSpmb, 5) &&
+        data.updatedBy == request.auth.uid &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidCell(data) {
+      return data.keys().hasAll([
+          'institutionId', 'indicatorId', 'status', 'summary',
+          'actionRequired', 'pic', 'deadline', 'evidence',
+          'lastUpdated', 'reviewerNote', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'institutionId', 'indicatorId', 'status', 'summary',
+          'actionRequired', 'pic', 'deadline', 'evidence',
+          'lastUpdated', 'reviewerNote', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.institutionId in ['TKQ', 'SDIT', 'MDTU'] &&
+        data.indicatorId in [
+          'tupoksi', 'kedisiplinan', 'administrasi_spj', 'mutu_pembelajaran',
+          'dokumentasi_portofolio', 'persiapan_spmb', 'rencana_aksi', 'laporan_yayasan'
+        ] &&
+        data.status in ['hijau', 'kuning', 'merah'] &&
+        isStringBounded(data.summary, 0, 1000) &&
+        isStringBounded(data.actionRequired, 0, 1000) &&
+        isStringBounded(data.pic, 0, 120) &&
+        isStringBounded(data.deadline, 0, 80) &&
+        isStringBounded(data.evidence, 0, 500) &&
+        isStringBounded(data.lastUpdated, 0, 60) &&
+        isStringBounded(data.reviewerNote, 0, 1000) &&
+        data.updatedBy == request.auth.uid &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidInstitutionLog(data, institutionId) {
+      return data.keys().hasAll([
+          'institutionId', 'actionPlans', 'supportRequests',
+          'weeklyUpdates', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'institutionId', 'actionPlans', 'supportRequests',
+          'weeklyUpdates', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.institutionId == institutionId &&
+        data.institutionId in ['TKQ', 'SDIT', 'MDTU'] &&
+        isMapArrayBounded(data.actionPlans, 30) &&
+        isMapArrayBounded(data.supportRequests, 20) &&
+        isMapArrayBounded(data.weeklyUpdates, 30) &&
+        data.updatedBy == request.auth.uid &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidTimeline(data) {
+      return data.keys().hasAll(['stages', 'updatedBy', 'updatedAt']) &&
+        data.keys().hasOnly(['stages', 'updatedBy', 'updatedAt']) &&
+        isMapArrayBounded(data.stages, 10) &&
+        data.updatedBy == request.auth.uid &&
+        data.updatedAt == request.time;
+    }
+
+    // --- Collection Rules ---
+    match /admins/{uid} {
+      allow get: if isVerifiedUser() && isValidId(uid) && (request.auth.uid == uid || isBootstrapAdmin());
+      allow list: if isBootstrapAdmin();
+      allow create: if isBootstrapAdmin() && isValidId(uid) && isValidAdminUser(incoming(), uid) && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isBootstrapAdmin() && isValidId(uid);
+    }
+
+    match /invites/{inviteCode} {
+      allow get: if isVerifiedUser() && isValidId(inviteCode) && (
+        isElevated() ||
+        (existing().active == true && (existing().emailHint == '' || existing().emailHint == request.auth.token.email))
+      );
+      allow list: if isBootstrapAdmin();
+      allow create: if isElevated() && isValidId(inviteCode) && isValidInviteCode(incoming(), inviteCode) && incoming().createdAt == request.time && incoming().createdBy == request.auth.uid;
+      allow update: if isElevated() && isValidId(inviteCode) && isValidInviteCode(incoming(), inviteCode) &&
+        incoming().code == existing().code &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['active', 'role', 'label', 'emailHint', 'updatedAt']);
+      allow delete: if isElevated() && isValidId(inviteCode);
+    }
+
+    match /members/{uid} {
+      allow get: if isVerifiedUser() && isValidId(uid) && (request.auth.uid == uid || isElevated());
+      allow list: if isBootstrapAdmin();
+      allow create: if isVerifiedUser() && isValidId(uid) && isValidMember(incoming(), uid) && incoming().createdAt == request.time && (
+        (isAdmin() && incoming().uid == uid) ||
+        (
+          request.auth.uid == uid &&
+          incoming().email == request.auth.token.email &&
+          incoming().role in ['TKQ', 'SDIT', 'MDTU'] &&
+          exists(/databases/$(database)/documents/invites/$(incoming().inviteCode)) &&
+          get(/databases/$(database)/documents/invites/$(incoming().inviteCode)).data.active == true &&
+          get(/databases/$(database)/documents/invites/$(incoming().inviteCode)).data.role == incoming().role &&
+          (
+            get(/databases/$(database)/documents/invites/$(incoming().inviteCode)).data.emailHint == '' ||
+            get(/databases/$(database)/documents/invites/$(incoming().inviteCode)).data.emailHint == request.auth.token.email
+          )
+        )
+      );
+      allow update: if isElevated() && isValidId(uid) && isValidMember(incoming(), uid) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['role', 'displayName', 'updatedAt']);
+      allow delete: if isElevated() && isValidId(uid);
+    }
+
+    match /institutions/{institutionId} {
+      allow get: if isValidId(institutionId) && institutionId in ['TKQ', 'SDIT', 'MDTU'];
+      allow list: if false;
+      allow create: if isElevated() && isValidId(institutionId) && isValidInstitution(incoming(), institutionId);
+      allow update: if isVerifiedUser() && isValidId(institutionId) && isValidInstitution(incoming(), institutionId) &&
+        incoming().id == existing().id &&
+        (
+          (isElevated() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'shortName', 'fullName', 'focusSpmb', 'headName', 'rakorAttendance',
+            'reportDate', 'strengths', 'challenges', 'priorities',
+            'advantagesForSpmb', 'updatedBy', 'updatedAt'
+          ])) ||
+          (isInstitutionMember(institutionId) && incoming().diff(existing()).affectedKeys().hasOnly([
+            'focusSpmb', 'headName', 'rakorAttendance', 'reportDate',
+            'strengths', 'challenges', 'priorities', 'advantagesForSpmb',
+            'updatedBy', 'updatedAt'
+          ]))
+        );
+      allow delete: if false;
+    }
+
+    match /cells/{cellId} {
+      allow get: if isValidId(cellId) && cellId.matches('^(TKQ|SDIT|MDTU)_[a-z_]+$');
+      allow list: if false;
+      allow create: if isElevated() && isValidId(cellId) && isValidCell(incoming()) &&
+        cellId == (incoming().institutionId + '_' + incoming().indicatorId);
+      allow update: if isVerifiedUser() && isValidId(cellId) && isValidCell(incoming()) &&
+        incoming().institutionId == existing().institutionId &&
+        incoming().indicatorId == existing().indicatorId &&
+        (
+          (isElevated() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'summary', 'actionRequired', 'pic', 'deadline',
+            'evidence', 'lastUpdated', 'reviewerNote', 'updatedBy', 'updatedAt'
+          ])) ||
+          (isInstitutionMember(existing().institutionId) &&
+            incoming().reviewerNote == existing().reviewerNote &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'summary', 'actionRequired', 'pic', 'deadline',
+              'evidence', 'lastUpdated', 'updatedBy', 'updatedAt'
+            ]))
+        );
+      allow delete: if false;
+    }
+
+    match /institutionLogs/{institutionId} {
+      allow get: if isValidId(institutionId) && institutionId in ['TKQ', 'SDIT', 'MDTU'];
+      allow list: if false;
+      allow create: if isElevated() && isValidId(institutionId) && isValidInstitutionLog(incoming(), institutionId);
+      allow update: if isVerifiedUser() && isValidId(institutionId) && isValidInstitutionLog(incoming(), institutionId) &&
+        incoming().institutionId == existing().institutionId &&
+        (
+          (isElevated() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'actionPlans', 'supportRequests', 'weeklyUpdates', 'updatedBy', 'updatedAt'
+          ])) ||
+          (isInstitutionMember(institutionId) && incoming().diff(existing()).affectedKeys().hasOnly([
+            'actionPlans', 'supportRequests', 'weeklyUpdates', 'updatedBy', 'updatedAt'
+          ]))
+        );
+      allow delete: if false;
+    }
+
+    match /monitoring/{docId} {
+      allow get: if isValidId(docId) && docId == 'timeline';
+      allow list: if false;
+      allow create: if isElevated() && isValidId(docId) && docId == 'timeline' && isValidTimeline(incoming());
+      allow update: if isElevated() && isValidId(docId) && docId == 'timeline' && isValidTimeline(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['stages', 'updatedBy', 'updatedAt']);
+      allow delete: if false;
+    }
+  }
+}

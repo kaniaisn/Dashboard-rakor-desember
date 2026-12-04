@@ -8,8 +8,10 @@ interface CellInspectorDrawerProps {
   cell: CellRecord | null;
   indicator: IndicatorDefinition | null;
   institution: InstitutionInfo | null;
+  canEditCell?: boolean;
+  canEditReviewerNote?: boolean;
   onClose: () => void;
-  onSave: (updated: CellRecord) => void;
+  onSave: (updated: CellRecord) => void | Promise<void>;
 }
 
 const STATUS_OPTIONS: IndicatorStatus[] = ['hijau', 'kuning', 'merah'];
@@ -18,6 +20,8 @@ export function CellInspectorDrawer({
   cell,
   indicator,
   institution,
+  canEditCell = true,
+  canEditReviewerNote = true,
   onClose,
   onSave,
 }: CellInspectorDrawerProps) {
@@ -40,15 +44,16 @@ export function CellInspectorDrawer({
 
   if (!cell || !draft || !indicator || !institution) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!canEditCell) return;
     const todayFormatted = new Intl.DateTimeFormat('id-ID', {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
     }).format(new Date());
 
-    onSave({
+    await onSave({
       ...draft,
       lastUpdated: todayFormatted,
     });
@@ -97,6 +102,13 @@ export function CellInspectorDrawer({
 
         {/* Drawer Body */}
         <form onSubmit={handleSubmit} className="flex flex-1 flex-col overflow-y-auto px-6 py-5">
+          {!canEditCell && (
+            <div className="mb-4 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
+              Mode baca saja. Hanya Kepala {institution.shortName} atau Ketua Yayasan yang dapat
+              mengubah data indikator lembaga ini.
+            </div>
+          )}
+
           <div className="space-y-5">
             {/* Status Selector */}
             <div>
@@ -111,8 +123,9 @@ export function CellInspectorDrawer({
                     <button
                       key={option}
                       type="button"
+                      disabled={!canEditCell}
                       onClick={() => setDraft({ ...draft, status: option })}
-                      className={`flex flex-col items-start gap-1 rounded-lg border px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-teal-700 ${
+                      className={`flex flex-col items-start gap-1 rounded-lg border px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-teal-700 disabled:cursor-not-allowed disabled:opacity-75 ${
                         active
                           ? `${meta.badgeBg} ${meta.badgeBorder} ring-1 ring-inset ring-slate-900/10`
                           : 'border-slate-200 bg-white hover:bg-slate-50'
@@ -139,9 +152,10 @@ export function CellInspectorDrawer({
               <textarea
                 id="cell-summary"
                 rows={3}
+                disabled={!canEditCell}
                 value={draft.summary}
                 onChange={(e) => setDraft({ ...draft, summary: e.target.value })}
-                className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700"
+                className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700 disabled:bg-slate-50 disabled:text-slate-600"
               />
             </div>
 
@@ -156,9 +170,10 @@ export function CellInspectorDrawer({
               <textarea
                 id="cell-action"
                 rows={2}
+                disabled={!canEditCell}
                 value={draft.actionRequired}
                 onChange={(e) => setDraft({ ...draft, actionRequired: e.target.value })}
-                className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700"
+                className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700 disabled:bg-slate-50 disabled:text-slate-600"
               />
             </div>
 
@@ -175,9 +190,10 @@ export function CellInspectorDrawer({
                 <input
                   id="cell-pic"
                   type="text"
+                  disabled={!canEditCell}
                   value={draft.pic}
                   onChange={(e) => setDraft({ ...draft, pic: e.target.value })}
-                  className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700"
+                  className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700 disabled:bg-slate-50 disabled:text-slate-600"
                 />
               </div>
               <div>
@@ -191,9 +207,10 @@ export function CellInspectorDrawer({
                 <input
                   id="cell-deadline"
                   type="text"
+                  disabled={!canEditCell}
                   value={draft.deadline}
                   onChange={(e) => setDraft({ ...draft, deadline: e.target.value })}
-                  className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 tabular-nums focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700"
+                  className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 tabular-nums focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700 disabled:bg-slate-50 disabled:text-slate-600"
                 />
               </div>
             </div>
@@ -210,9 +227,10 @@ export function CellInspectorDrawer({
               <input
                 id="cell-evidence"
                 type="text"
+                disabled={!canEditCell}
                 value={draft.evidence}
                 onChange={(e) => setDraft({ ...draft, evidence: e.target.value })}
-                className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700"
+                className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700 disabled:bg-slate-50 disabled:text-slate-600"
               />
               <p className="mt-1 text-xs text-slate-500">
                 Acuan standar: {indicator.expectedEvidence}
@@ -221,20 +239,30 @@ export function CellInspectorDrawer({
 
             {/* Chairman Review Note */}
             <div className="border-t border-slate-200 pt-4">
-              <label
-                htmlFor="cell-reviewer"
-                className="flex items-center gap-1.5 text-xs font-semibold text-slate-700"
-              >
-                <MessageSquare className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-                <span>Catatan Penelaahan Ketua Yayasan</span>
-              </label>
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor="cell-reviewer"
+                  className="flex items-center gap-1.5 text-xs font-semibold text-slate-700"
+                >
+                  <MessageSquare className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+                  <span>Catatan Penelaahan Ketua Yayasan</span>
+                </label>
+                {!canEditReviewerNote && (
+                  <span className="text-[11px] text-slate-400">Khusus Ketua Yayasan</span>
+                )}
+              </div>
               <textarea
                 id="cell-reviewer"
                 rows={2}
+                disabled={!canEditReviewerNote}
                 value={draft.reviewerNote}
                 onChange={(e) => setDraft({ ...draft, reviewerNote: e.target.value })}
-                placeholder="Tambahkan arahan korektif atau apresiasi untuk kepala lembaga..."
-                className="mt-1.5 w-full rounded-md border border-slate-300 bg-slate-50/70 px-3 py-2 text-sm text-slate-900 focus:border-teal-700 focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal-700"
+                placeholder={
+                  canEditReviewerNote
+                    ? 'Tambahkan arahan korektif atau apresiasi untuk kepala lembaga...'
+                    : 'Belum ada arahan dari Ketua Yayasan.'
+                }
+                className="mt-1.5 w-full rounded-md border border-slate-300 bg-slate-50/70 px-3 py-2 text-sm text-slate-900 focus:border-teal-700 focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal-700 disabled:cursor-not-allowed disabled:text-slate-600"
               />
             </div>
           </div>
@@ -259,12 +287,14 @@ export function CellInspectorDrawer({
               >
                 Tutup
               </button>
-              <button
-                type="submit"
-                className="rounded-md bg-teal-800 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-teal-900 whitespace-nowrap shrink-0"
-              >
-                Simpan Perubahan
-              </button>
+              {canEditCell && (
+                <button
+                  type="submit"
+                  className="rounded-md bg-teal-800 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-teal-900 whitespace-nowrap shrink-0"
+                >
+                  Simpan Perubahan
+                </button>
+              )}
             </div>
           </div>
         </form>
