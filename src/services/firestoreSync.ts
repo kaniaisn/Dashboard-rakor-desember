@@ -214,13 +214,16 @@ export async function seedInitialDatabaseIfNeeded(uid: string, forceReset = fals
       const weeklyUpdates = INITIAL_MONITORING_STATE.weeklyUpdates.filter(
         (w) => w.institutionId === instId
       );
+      const additionalNotes = INITIAL_MONITORING_STATE.additionalNotes.filter(
+        (n) => n.institutionId === instId
+      );
 
       batch.set(doc(db, 'institutionLogs', instId), {
         institutionId: instId,
         actionPlans: actionPlans.slice(0, 30),
         supportRequests: supportRequests.slice(0, 20),
         weeklyUpdates: weeklyUpdates.slice(0, 30),
-        additionalNotes: [],
+        additionalNotes: additionalNotes.slice(0, 20),
         updatedBy: uid,
         updatedAt: serverTimestamp(),
       });
@@ -277,6 +280,76 @@ export async function seedInitialDatabaseIfNeeded(uid: string, forceReset = fals
     await batch.commit();
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, 'institutions/seed');
+  }
+}
+
+export async function syncSingleInstitutionToFirestore(
+  instId: InstitutionId,
+  sourceState: MonitoringState,
+  uid: string
+): Promise<boolean> {
+  const path = `institutions/${instId}`;
+  try {
+    const instSnap = await getDoc(doc(db, 'institutions', instId));
+    if (!instSnap.exists()) return false;
+
+    const info = sourceState.institutions[instId];
+    const batch = writeBatch(db);
+
+    batch.update(doc(db, 'institutions', instId), {
+      shortName: clipRequired(info.shortName, 20, instId),
+      fullName: clipRequired(info.fullName, 120, instId),
+      focusSpmb: clipRequired(info.focusSpmb, 400, '-'),
+      headName: clipRequired(info.headName, 120, `Kepala ${instId}`),
+      rakorAttendance: clipRequired(info.rakorAttendance, 120, `Pegawai ${instId}`),
+      reportDate: clipRequired(info.reportDate, 60, '14 Desember 2026'),
+      strengths: clipList(info.strengths, 5, 300),
+      challenges: clipList(info.challenges, 5, 300),
+      priorities: clipList(info.priorities, 5, 300),
+      advantagesForSpmb: clipList(info.advantagesForSpmb, 5, 300),
+      updatedBy: uid,
+      updatedAt: serverTimestamp(),
+    });
+
+    const actionPlans = sourceState.actionPlans.filter((a) => a.institutionId === instId);
+    const supportRequests = sourceState.supportRequests.filter((s) => s.institutionId === instId);
+    const weeklyUpdates = sourceState.weeklyUpdates.filter((w) => w.institutionId === instId);
+    const additionalNotes = (sourceState.additionalNotes ?? []).filter(
+      (n) => n.institutionId === instId
+    );
+
+    batch.update(doc(db, 'institutionLogs', instId), {
+      actionPlans: actionPlans.slice(0, 30),
+      supportRequests: supportRequests.slice(0, 20),
+      weeklyUpdates: weeklyUpdates.slice(0, 30),
+      additionalNotes: additionalNotes.slice(0, 20),
+      updatedBy: uid,
+      updatedAt: serverTimestamp(),
+    });
+
+    for (const ind of INDICATORS) {
+      const cell = sourceState.cells[makeCellKey(instId, ind.id)];
+      if (!cell) continue;
+      const cellId = `${instId}_${ind.id}`;
+      batch.update(doc(db, 'cells', cellId), {
+        status: cell.status,
+        summary: clip(cell.summary, 1000),
+        actionRequired: clip(cell.actionRequired, 1000),
+        pic: clip(cell.pic, 120),
+        deadline: clip(cell.deadline, 80),
+        evidence: clip(cell.evidence, 500),
+        lastUpdated: clip(cell.lastUpdated, 60),
+        reviewerNote: clip(cell.reviewerNote, 1000),
+        updatedBy: uid,
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    await batch.commit();
+    return true;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+    return false;
   }
 }
 

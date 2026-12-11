@@ -45,6 +45,7 @@ import {
   saveTimelineToFirestore,
   seedInitialDatabaseIfNeeded,
   subscribeToMonitoringState,
+  syncSingleInstitutionToFirestore,
 } from './services/firestoreSync';
 import { AuthGate } from './components/AuthGate';
 import { TeamAccessModal } from './components/TeamAccessModal';
@@ -83,11 +84,13 @@ export default function App() {
   const [confirmReset, setConfirmReset] = useState(false);
   const [resetting, setResetting] = useState(false);
   const [teamModalOpen, setTeamModalOpen] = useState(false);
+  const [cloudReady, setCloudReady] = useState(false);
   const [importNotice, setImportNotice] = useState<{
     type: 'success' | 'error';
     text: string;
   } | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const tkqAutoSyncedRef = useRef(false);
 
   // Listen to Firebase Auth state (non-blocking — dashboard opens immediately)
   useEffect(() => {
@@ -127,7 +130,7 @@ export default function App() {
   useEffect(() => {
     const unsubscribe = subscribeToMonitoringState(
       (updater) => setState(updater),
-      () => {},
+      () => setCloudReady(true),
       () => {
         // Fallback gracefully to local/initial state if offline or unseeded
       }
@@ -135,13 +138,34 @@ export default function App() {
     return unsubscribe;
   }, []);
 
-  // Auto-seed Firestore once when Admin IT signs in
+  // Auto-seed Firestore once when Admin IT signs in, and sync TKQ report if placeholder is still active
   useEffect(() => {
     if (!user || !member) return;
-    if (member.role === 'ketua' || isBootstrapAdminEmail(user.email)) {
-      void seedInitialDatabaseIfNeeded(user.uid, false).catch(() => {});
+    if (member.role !== 'ketua' && !isBootstrapAdminEmail(user.email)) return;
+
+    void seedInitialDatabaseIfNeeded(user.uid, false).catch(() => {});
+
+    if (!cloudReady || tkqAutoSyncedRef.current) return;
+    const currentTkqHead = state.institutions.TKQ?.headName ?? '';
+    const isOldPlaceholder =
+      currentTkqHead === 'Kepala KB-TKQ Rumah Qur’an Temi' ||
+      currentTkqHead === "Kepala KB-TKQ Rumah Qur'an Temi";
+
+    if (isOldPlaceholder) {
+      tkqAutoSyncedRef.current = true;
+      void syncSingleInstitutionToFirestore('TKQ', INITIAL_MONITORING_STATE, user.uid)
+        .then((updated) => {
+          if (updated) {
+            setImportNotice({
+              type: 'success',
+              text: "Laporan resmi TKQ Rumah Qur'an Temi (09 Des 2026) berhasil disinkronkan ke Firebase tanpa mengubah data SDIT & MDTU.",
+            });
+            setTimeout(() => setImportNotice(null), 6000);
+          }
+        })
+        .catch(() => {});
     }
-  }, [user, member]);
+  }, [user, member, cloudReady, state.institutions.TKQ?.headName]);
 
   if (syncError) {
     throw syncError;
