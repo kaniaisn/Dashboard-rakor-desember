@@ -212,7 +212,7 @@ const INITIAL_CELL_LIST: CellRecord[] = [
       'Sosialisasi dan pelaksanaan tupoksi berstatus Sudah (grup internal). Pemetaan SDM dan pembagian tugas berstatus Selesai (sudah ada koordinator).',
     actionRequired:
       'Memperkuat konsistensi penerapan SOP dan koordinasi rutin antar koordinator serta guru.',
-    pic: 'Sri Anjani, S.Pd. (Kepala TKQ)',
+    pic: 'Sri Anjani, S.Pd. (Kepala Sekolah TKQ)',
     deadline: '08 Des 2026',
     evidence: 'Grup koordinasi tupoksi & penetapan koordinator lembaga.',
     lastUpdated: '09 Des 2026',
@@ -252,7 +252,7 @@ const INITIAL_CELL_LIST: CellRecord[] = [
       'Kedisiplinan dan kehadiran pegawai berstatus Selesai (terpantau finger print). Guru hadir tepat waktu dan melaksanakan tugas sesuai jadwal.',
     actionRequired:
       'Mempertahankan budaya disiplin melalui absensi finger print, briefing pagi, dan evaluasi bulanan.',
-    pic: 'Sri Anjani, S.Pd. (Kepala TKQ)',
+    pic: 'Sri Anjani, S.Pd. (Kepala Sekolah TKQ)',
     deadline: 'Rutin Bulanan',
     evidence: 'Rekap absensi finger print, briefing pagi, & catatan evaluasi bulanan.',
     lastUpdated: '09 Des 2026',
@@ -457,7 +457,7 @@ const INITIAL_CELL_LIST: CellRecord[] = [
       'Bagian IV tersusun lengkap dalam 5 program kerja nyata (Pendampingan Ummi, Portofolio Murid, Video/Promosi, Administrasi & SOP, Penyebaran SPMB) beserta PIC & tenggat.',
     actionRequired:
       'Memonitor pelaksanaan 5 rencana aksi sesuai tenggat 19 Des 2026 hingga 31 Jan 2027 beserta bukti fisiknya.',
-    pic: 'Sri Anjani, S.Pd. (Kepala TKQ)',
+    pic: 'Sri Anjani, S.Pd. (Kepala Sekolah TKQ)',
     deadline: '31 Jan 2027',
     evidence: 'Matriks Rencana Aksi Bagian IV lengkap dengan PIC, tenggat, & indikator bukti.',
     lastUpdated: '09 Des 2026',
@@ -497,7 +497,7 @@ const INITIAL_CELL_LIST: CellRecord[] = [
       "Laporan Tindak Lanjut RAKOR Bulanan Periode Desember 2026 (Bagian I–VI) telah disusun mandiri oleh Kepala TKQ Rumah Qur'an Temi tertanggal 09 Desember 2026.",
     actionRequired:
       'Menindaklanjuti penelaahan Ketua Yayasan (15–17 Des) dan menyampaikan progres mingguan atas poin proses/belum dilaksanakan.',
-    pic: 'Sri Anjani, S.Pd. (Kepala TKQ)',
+    pic: 'Sri Anjani, S.Pd. (Kepala Sekolah TKQ)',
     deadline: '09 Des 2026',
     evidence:
       'Dokumen Laporan Tindak Lanjut RAKOR Bulanan TKQ (Bagian I–VI) tertanggal 09 Des 2026.',
@@ -822,7 +822,7 @@ export const INITIAL_MONITORING_STATE: MonitoringState = {
       id: 'wu-1',
       date: '09 Des 2026',
       institutionId: 'TKQ',
-      author: 'Sri Anjani, S.Pd. (Kepala TKQ)',
+      author: 'Sri Anjani, S.Pd. (Kepala Sekolah TKQ)',
       progress:
         'RAKOR internal dilaksanakan 08 Desember 2026 (hadir 6 orang). Laporan Bagian I–VI diserahkan 09 Desember 2026. Tupoksi, SDM, kedisiplinan finger print, SPJ, dokumentasi kegiatan, dan poster jadwal mingguan sudah selesai.',
       blocker:
