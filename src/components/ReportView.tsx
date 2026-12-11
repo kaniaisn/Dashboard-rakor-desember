@@ -484,9 +484,7 @@ export function ReportView({
             <div>
               <p className="text-slate-600">Pelapor,</p>
               <p className="font-semibold text-slate-900">
-                {inst.id === 'TKQ' || inst.id === 'SDIT'
-                  ? `Kepala Sekolah ${inst.shortName}`
-                  : `Kepala Lembaga ${inst.shortName}`}
+                {`Kepala Sekolah ${inst.shortName}`}
               </p>
               <div className="h-14" />
               <p className="font-semibold underline text-slate-900">

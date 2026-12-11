@@ -171,29 +171,31 @@ export const INSTITUTIONS: Record<InstitutionId, InstitutionInfo> = {
   MDTU: {
     id: 'MDTU',
     shortName: 'MDTU',
-    fullName: "MDTU Qur'ani Temi",
-    focusSpmb: 'Capaian diniyah sore hari yang terstruktur, terukur, dan nyata manfaatnya',
-    headName: 'Kepala MDTU Qur’ani Temi',
-    rakorAttendance: 'Seluruh Ustadz/Ustadzah & Pegawai MDTU',
+    fullName: "MDTU Qur'an Temi",
+    focusSpmb:
+      "Pembelajaran Al-Qur'an Metode Ummi, Program Tahfiz & Pembiasaan Ibadah, Pembelajaran Diniyah (Bahasa Arab, khot, akhlak), serta penguatan dokumentasi & promosi santri.",
+    headName: "Mar'atus Solikha",
+    rakorAttendance: '7 Orang (RAKOR 11 Desember 2026)',
+    reportDate: '11 Desember 2026',
     strengths: [
-      'Potensi kuat sebagai pendidikan agama sore hari bagi anak-anak sekitar.',
-      'Kegiatan praktik ibadah dan pembiasaan diniyah berjalan rutin.',
-      'Komitmen pendampingan santri dalam pembelajaran Al-Qur’an.',
+      "Memiliki program pembelajaran Al-Qur'an dengan menggunakan Metode Ummi sebagai metode pembelajaran utama.",
+      "Memiliki kegiatan pembelajaran yang berfokus pada peningkatan kemampuan membaca dan menghafal Al-Qur'an santri.",
+      'Memiliki pembelajaran keagamaan yang membantu membentuk karakter, kedisiplinan, dan pemahaman agama santri.',
     ],
     challenges: [
-      'MDTU belum pernah mengajukan SPJ dan pemetaan SDM belum dijelaskan secara tertulis.',
-      'Pengelompokan belajar Ummi, tahfizh, dan diniyah serta jadwalnya masih membingungkan.',
-      'Masih terdapat santri yang memerlukan perhatian dan pendampingan khusus membaca Al-Qur’an.',
+      'Masih terdapat tantangan yang dihadapi guru dalam menerapkan Metode Ummi, terutama dalam menghadapi perbedaan kemampuan belajar santri.',
+      'Perlu meningkatkan konsistensi dalam memantau dan mengevaluasi perkembangan hafalan santri.',
+      'Pengelolaan waktu dan pelaksanaan pembelajaran perlu dioptimalkan agar seluruh materi dapat tersampaikan dengan baik.',
     ],
     priorities: [
-      'Menata ulang struktur kelompok dan jadwal Ummi, tahfizh, serta MDTU agar jelas bagi guru dan santri.',
-      'Menertibkan pengajuan dana dan pelaporan SPJ maksimal 3 hari sesuai aturan bendahara.',
-      'Memetakan capaian jilid Ummi, hafalan, dan menyiapkan bukti hasil belajar untuk wali santri.',
+      'Meningkatkan kompetensi guru melalui evaluasi dan penguatan pemahaman terhadap penerapan Metode Ummi.',
+      "Mengoptimalkan pendampingan serta pemantauan perkembangan hafalan dan kemampuan membaca Al-Qur'an santri.",
+      'Memperbaiki pengelolaan pembelajaran melalui penyusunan jadwal, evaluasi rutin, dan koordinasi antarguru.',
     ],
     advantagesForSpmb: [
-      'Pembelajaran Ummi dan tahfizh sore hari dengan pemetaan jilid terukur.',
-      'Pembinaan praktik ibadah dan akhlak diniyah yang terstruktur.',
-      'Pendampingan khusus bagi santri yang membutuhkan penguatan bacaan Al-Qur’an.',
+      "Pembelajaran Al-Qur'an Metode Ummi, sebagai program unggulan untuk meningkatkan kemampuan membaca Al-Qur'an santri secara baik dan benar.",
+      "Program Tahfiz dan Pembiasaan Ibadah, untuk membangun kecintaan santri terhadap Al-Qur'an serta membentuk kebiasaan beribadah sejak dini.",
+      'Pembelajaran Diniyah, untuk memberikan pemahaman dasar keislaman, pembentukan akhlak, serta pengembangan kemampuan Bahasa Arab.',
     ],
   },
 };
@@ -233,14 +235,16 @@ const INITIAL_CELL_LIST: CellRecord[] = [
   {
     institutionId: 'MDTU',
     indicatorId: 'tupoksi',
-    status: 'kuning',
-    summary: 'Perkembangan pemetaan SDM MDTU belum dijelaskan secara rinci pada RAKOR November.',
-    actionRequired: 'Memperbarui pemetaan SDM dan menyusun uraian tugas tertulis seluruh pengajar/koordinator.',
-    pic: 'Kepala MDTU',
-    deadline: '12 Des 2026',
-    evidence: 'Matriks pemetaan SDM MDTU & uraian tugas tertulis.',
-    lastUpdated: '5 Des 2026',
-    reviewerNote: 'Perlu kejelasan pembagian pengajar per kelompok Ummi, tahfizh, dan diniyah.',
+    status: 'hijau',
+    summary:
+      'Sosialisasi dan pelaksanaan tupoksi berstatus Selesai (pembagian tugas dan tanggung jawab telah disampaikan kepada seluruh pegawai). Pemetaan SDM dan pembagian tugas berstatus Selesai.',
+    actionRequired:
+      'Menjaga konsistensi pelaksanaan tugas serta meningkatkan koordinasi antarguru sesuai pemetaan SDM.',
+    pic: "Mar'atus Solikha (Kepala Sekolah MDTU)",
+    deadline: '11 Des 2026',
+    evidence: 'Data SDM dan pembagian tugas pegawai telah disusun & disampaikan ke seluruh pegawai.',
+    lastUpdated: '11 Des 2026',
+    reviewerNote: 'Laporan Bagian I poin 1–2 telah terpenuhi (Selesai).',
   },
 
   // 2. Kedisiplinan pegawai
@@ -274,13 +278,16 @@ const INITIAL_CELL_LIST: CellRecord[] = [
     institutionId: 'MDTU',
     indicatorId: 'kedisiplinan',
     status: 'kuning',
-    summary: 'Kedisiplinan kehadiran guru sore perlu diselaraskan dengan penataan ulang jadwal kelompok belajar.',
-    actionRequired: 'Evaluasi presensi ustadz/ustadzah dan kepatuhan jadwal mulai pembelajaran sore.',
-    pic: 'Kepala MDTU',
-    deadline: 'Rutin Mingguan',
-    evidence: 'Absensi kehadiran pengajar MDTU & jurnal mengajar harian.',
-    lastUpdated: '5 Des 2026',
-    reviewerNote: 'Ketidakhadiran harus tercatat jelas agar kelompok santri tidak terbengkalai.',
+    summary:
+      'Kedisiplinan & kehadiran pegawai tercatat Selesai (rekapitulasi kehadiran tersedia), namun Bagian III mencatat kedisiplinan dan konsistensi pelaksanaan tugas guru perlu terus ditingkatkan.',
+    actionRequired:
+      'Meningkatkan kedisiplinan, tanggung jawab, pengelolaan waktu pembelajaran, dan koordinasi antarguru melalui evaluasi berkala.',
+    pic: "Mar'atus Solikha (Kepala Sekolah MDTU)",
+    deadline: 'Rutin Bulanan',
+    evidence: 'Rekapitulasi kehadiran dan kedisiplinan pegawai serta notulen rapat evaluasi guru.',
+    lastUpdated: '11 Des 2026',
+    reviewerNote:
+      'Absensi sudah terekap (Selesai), namun pengawalan konsistensi pelaksanaan tugas harian tetap menjadi perhatian.',
   },
 
   // 3. Ketertiban administrasi/SPJ
@@ -314,14 +321,17 @@ const INITIAL_CELL_LIST: CellRecord[] = [
   {
     institutionId: 'MDTU',
     indicatorId: 'administrasi_spj',
-    status: 'merah',
-    summary: 'MDTU tercatat belum pernah mengajukan SPJ penggunaan dana yayasan hingga RAKOR November.',
-    actionRequired: 'Memeriksa seluruh penggunaan dana sebelumnya, membuat SPJ + bukti transaksi, dan menertibkan formulir pengajuan dana.',
-    pic: 'Bendahara & Kepala MDTU',
-    deadline: '14 Des 2026',
-    evidence: 'Laporan SPJ perdana MDTU beserta nota/nota pengganti & rekap SPP.',
-    lastUpdated: '5 Des 2026',
-    reviewerNote: 'Perlu pendampingan segera oleh bendahara agar tertib sebelum akhir Desember.',
+    status: 'kuning',
+    summary:
+      'Ketertiban SPJ dan pengajuan dana berstatus Selesai (dokumen SPI dan administrasi pengajuan dana tersedia), sedangkan pemeriksaan administrasi pembayaran murid masih berstatus Proses.',
+    actionRequired:
+      'Menuntaskan rekapitulasi dan pemeriksaan data pembayaran murid serta memperbarui data santri, absensi, dan arsip administrasi setiap bulan.',
+    pic: 'Staf Administrasi & Kepala MDTU',
+    deadline: 'Rutin Bulanan',
+    evidence: 'Dokumen SPI/SPJ, administrasi pengajuan dana, serta rekap pemeriksaan pembayaran murid.',
+    lastUpdated: '11 Des 2026',
+    reviewerNote:
+      'Administrasi pengajuan dana sudah selesai; kawal penuntasan pemeriksaan pembayaran murid dan pembaruan data santri.',
   },
 
   // 4. Perbaikan mutu pembelajaran
@@ -356,14 +366,18 @@ const INITIAL_CELL_LIST: CellRecord[] = [
   {
     institutionId: 'MDTU',
     indicatorId: 'mutu_pembelajaran',
-    status: 'merah',
-    summary: 'Pengelompokan Ummi, tahfizh, dan diniyah masih membingungkan serta ada santri tertinggal dalam membaca Al-Qur’an.',
-    actionRequired: 'Menata ulang struktur kelompok & jadwal, memetakan jilid Ummi, dan mendampingi santri khusus.',
-    pic: 'Koord. Ummi/Tahfizh MDTU',
-    deadline: '18 Des 2026',
-    evidence: 'Daftar pembagian kelompok baru, jadwal jelas, & daftar santri pendampingan khusus.',
-    lastUpdated: '5 Des 2026',
-    reviewerNote: 'Kejelasan pengelompokan adalah kunci utama efektivitas belajar MDTU.',
+    status: 'kuning',
+    summary:
+      'Perbaikan mutu pembelajaran berstatus Proses (evaluasi KBM Metode Ummi, tahfiz, dan diniyah). Guru masih menghadapi perbedaan kemampuan santri & konsistensi pantauan hafalan, sedangkan tindak lanjut kebutuhan fasilitas (AC, meja/pintu, kamar mandi lantai atas) Belum dilaksanakan.',
+    actionRequired:
+      'Menguatkan kompetensi guru Metode Ummi, menertibkan setoran/murojaah mingguan dengan buku perkembangan hafalan, serta mengajukan perbaikan fasilitas AC, meja/pintu, dan kamar mandi lantai atas ke yayasan.',
+    pic: 'Kepala MDTU, Koord. Tahfidz & Guru',
+    deadline: 'Setiap pekan / semester',
+    evidence:
+      'Buku perkembangan hafalan santri, dokumentasi rapat pembinaan guru, & daftar kebutuhan fasilitas.',
+    lastUpdated: '11 Des 2026',
+    reviewerNote:
+      'Perhatian khusus pada Bagian I poin 9: tindak lanjut kebutuhan fasilitas Belum dilaksanakan (AC terkendala, meja/pintu rusak, kamar mandi atas tersumbat).',
   },
 
   // 5. Dokumentasi dan portofolio
@@ -397,14 +411,18 @@ const INITIAL_CELL_LIST: CellRecord[] = [
   {
     institutionId: 'MDTU',
     indicatorId: 'dokumentasi_portofolio',
-    status: 'merah',
-    summary: 'Dokumentasi kegiatan diniyah, praktik ibadah, dan data capaian tahfizh/Ummi santri belum tersusun sistematis.',
-    actionRequired: 'Mengarsipkan foto/video praktik ibadah dan menyusun kartu/data capaian jilid Ummi & hafalan santri.',
-    pic: 'Wali Kelas & Koord. Ummi MDTU',
-    deadline: '22 Des 2026',
-    evidence: 'Folder dokumentasi praktik ibadah & rekap capaian tahfizh/Ummi per santri.',
-    lastUpdated: '5 Des 2026',
-    reviewerNote: 'Harus ada bukti hasil belajar nyata yang bisa dilihat orang tua.',
+    status: 'kuning',
+    summary:
+      'Dokumentasi kegiatan MDTU (Ummi, tahfiz, Bahasa Arab, khot, praktik ibadah) berstatus Selesai, namun poster jadwal pembelajaran mingguan masih Proses dan portofolio/rekap perkembangan santri masih perlu ditata rapi.',
+    actionRequired:
+      'Menyelesaikan poster jadwal pembelajaran mingguan serta merapikan foto/video kegiatan, hasil belajar, dan rekap perkembangan hafalan santri.',
+    pic: 'Kepala MDTU & Guru',
+    deadline: 'Rutin Bulanan',
+    evidence:
+      'Arsip foto/video kegiatan MDTU, draf poster jadwal pembelajaran, & buku perkembangan hafalan santri.',
+    lastUpdated: '11 Des 2026',
+    reviewerNote:
+      'Dokumentasi kegiatan sudah ada; lanjutkan penataan portofolio santri & penyelesaian poster jadwal mingguan.',
   },
 
   // 6. Program persiapan SPMB
@@ -439,13 +457,17 @@ const INITIAL_CELL_LIST: CellRecord[] = [
     institutionId: 'MDTU',
     indicatorId: 'persiapan_spmb',
     status: 'kuning',
-    summary: 'Fokus menunjukkan manfaat pendidikan diniyah sore hari yang terstruktur dan terukur bagi wali santri.',
-    actionRequired: 'Menyusun ringkasan program diniyah, bukti capaian santri, & bahan pengenalan MDTU untuk calon wali santri.',
-    pic: 'Kepala MDTU & Pengajar',
-    deadline: '4 Jan 2027',
-    evidence: 'Ringkasan kurikulum diniyah, contoh laporan capaian, & materi pengenalan.',
-    lastUpdated: '5 Des 2026',
-    reviewerNote: 'Perbaikan kelompok belajar akan menjadi daya tarik utama SPMB MDTU.',
+    summary:
+      "3 keunggulan SPMB (Metode Ummi, Program Tahfiz & Pembiasaan Ibadah, Pembelajaran Diniyah) beserta dokumentasinya sudah tersedia, namun brosur, profil lembaga, media promosi, & rekap hasil belajar santri masih harus disiapkan.",
+    actionRequired:
+      'Merapikan dokumentasi foto/video, menyiapkan rekap perkembangan hafalan & hasil belajar santri, serta membuat brosur, profil lembaga, dan media sosial promosi SPMB.',
+    pic: 'Kepala MDTU & Staf Administrasi',
+    deadline: 'Rutin Bulanan',
+    evidence:
+      'Dokumentasi Ummi/tahfiz/diniyah tersedia; brosur, profil lembaga, & rekap capaian santri dalam persiapan.',
+    lastUpdated: '11 Des 2026',
+    reviewerNote:
+      'Materi informasi program MDTU perlu diperluas ke masyarakat agar keunggulan lembaga semakin dikenal.',
   },
 
   // 7. Penyelesaian rencana aksi
@@ -478,14 +500,18 @@ const INITIAL_CELL_LIST: CellRecord[] = [
   {
     institutionId: 'MDTU',
     indicatorId: 'rencana_aksi',
-    status: 'merah',
-    summary: 'Banyak pekerjaan tertunda dari RAKOR November (SPJ, pemetaan SDM, penataan kelompok) yang butuh akselerasi.',
-    actionRequired: 'Menetapkan PIC yang jelas untuk tiap masalah prioritas dengan pengawasan mingguan ketat.',
-    pic: 'Kepala MDTU',
-    deadline: '18 Des 2026',
-    evidence: 'Matriks tindak lanjut MDTU dengan progres mingguan terverifikasi.',
-    lastUpdated: '5 Des 2026',
-    reviewerNote: 'Membutuhkan perhatian intensif dalam monitoring mingguan Desember.',
+    status: 'hijau',
+    summary:
+      "Bagian IV tersusun lengkap dalam 5 program aksi (Peningkatan Kualitas Pembelajaran, Peningkatan Kualitas Hafalan Al-Qur'an, Peningkatan Kompetensi Guru, Pengelolaan Administrasi Santri, & Pengembangan Sarana Prasarana) dengan PIC dan tenggat berkala.",
+    actionRequired:
+      'Melaksanakan dan memantau 5 program aksi secara rutin (mingguan, bulanan, dan per semester) beserta bukti pelaksanaannya.',
+    pic: "Mar'atus Solikha (Kepala Sekolah MDTU)",
+    deadline: 'Mingguan / Bulanan / Semester',
+    evidence:
+      'Matriks Rencana Aksi Bagian IV lengkap dengan PIC (Kepala MDTU, Koord. Tahfidz, Staf Adm, Guru) & indikator bukti.',
+    lastUpdated: '11 Des 2026',
+    reviewerNote:
+      'Seluruh program tindak lanjut Bagian IV telah terpetakan jelas sesuai ritme pekanan, bulanan, dan semesteran.',
   },
 
   // 8. Laporan kepada yayasan
@@ -520,14 +546,18 @@ const INITIAL_CELL_LIST: CellRecord[] = [
   {
     institutionId: 'MDTU',
     indicatorId: 'laporan_yayasan',
-    status: 'merah',
-    summary: 'Laporan tertulis masih perlu disusun dari dasar mengingat data pemetaan SDM dan SPJ belum lengkap.',
-    actionRequired: 'Menyusun dan menyerahkan laporan tertulis mandiri MDTU paling lambat 14 Desember 2026.',
-    pic: 'Kepala MDTU',
+    status: 'hijau',
+    summary:
+      "Laporan Tindak Lanjut RAKOR Bulanan Periode Desember 2026 (Bagian I–VI) telah disusun mandiri oleh Kepala Sekolah MDTU Qur'an Temi (Mar'atus Solikha) sesuai RAKOR tanggal 11 Desember 2026.",
+    actionRequired:
+      'Menindaklanjuti penelaahan Ketua Yayasan (15–17 Des) serta melaporkan progres poin Proses dan Belum dilaksanakan (fasilitas).',
+    pic: "Mar'atus Solikha (Kepala Sekolah MDTU)",
     deadline: '14 Des 2026',
-    evidence: 'Dokumen Laporan Bagian I–VI bertanda tangan Kepala MDTU.',
-    lastUpdated: '5 Des 2026',
-    reviewerNote: 'Wajib diserahkan terpisah (bukan laporan gabungan) sebelum penelaahan 15 Des.',
+    evidence:
+      "Dokumen Laporan Tindak Lanjut RAKOR Bulanan MDTU Qur'an Temi (Bagian I–VI) bertanda tangan Mar'atus Solikha.",
+    lastUpdated: '11 Des 2026',
+    reviewerNote:
+      'Laporan diterima lebih awal dari batas waktu 14 Desember 2026 dan memuat Bagian I–VI secara lengkap.',
   },
 ];
 
@@ -623,32 +653,52 @@ const INITIAL_ACTION_PLANS: ActionPlanItem[] = [
   {
     id: 'ap-mdtu-1',
     institutionId: 'MDTU',
-    program: 'Penataan Ulang Kelompok & Jadwal Ummi, Tahfizh, Diniyah',
-    steps: 'Memetakan kemampuan baca Al-Qur’an santri, menyusun kelompok baru yang jelas, dan jadwal belajar sore.',
-    pic: 'Koord. Ummi/Tahfizh MDTU',
-    deadline: '16 Des 2026',
-    evidenceTarget: 'SK pembagian kelompok belajar & poster jadwal mingguan.',
-    status: 'merah',
+    program: 'Peningkatan Kualitas Pembelajaran',
+    steps: 'Menyusun dan mengevaluasi jadwal serta materi pembelajaran santri.',
+    pic: 'Kepala MDTU dan Guru',
+    deadline: 'Setiap semester',
+    evidenceTarget: 'Jadwal dan perangkat pembelajaran tersedia',
+    status: 'kuning',
   },
   {
     id: 'ap-mdtu-2',
     institutionId: 'MDTU',
-    program: 'Penertiban Pengajuan Dana & SPJ Perdana MDTU',
-    steps: 'Rekonsiliasi penggunaan dana bersama bendahara, pengumpulan nota/nota pengganti, dan penerapan form pengajuan dana.',
-    pic: 'Bendahara & Kepala MDTU',
-    deadline: '14 Des 2026',
-    evidenceTarget: 'Berkas SPJ MDTU diterima bendahara yayasan.',
-    status: 'merah',
+    program: "Peningkatan Kualitas Hafalan Al-Qur'an",
+    steps: 'Melaksanakan setoran hafalan, murojaah, dan evaluasi perkembangan hafalan santri.',
+    pic: 'Koordinator Tahfidz dan Guru',
+    deadline: 'Setiap pekan',
+    evidenceTarget: 'Buku perkembangan hafalan santri',
+    status: 'kuning',
   },
   {
     id: 'ap-mdtu-3',
     institutionId: 'MDTU',
-    program: 'Pemetaan SDM & Laporan Tertulis RAKOR ke Yayasan',
-    steps: 'Menyusun pemetaan SDM pengajar, uraian tugas koordinator, dan laporan tertulis Bagian I–VI.',
+    program: 'Peningkatan Kompetensi Guru',
+    steps: 'Mengadakan rapat evaluasi dan pembinaan guru secara berkala.',
     pic: 'Kepala MDTU',
-    deadline: '14 Des 2026',
-    evidenceTarget: 'Dokumen pemetaan SDM & Laporan Bagian I–VI.',
+    deadline: 'Setiap bulan',
+    evidenceTarget: 'Dokumentasi rapat dan hasil evaluasi',
     status: 'kuning',
+  },
+  {
+    id: 'ap-mdtu-4',
+    institutionId: 'MDTU',
+    program: 'Pengelolaan Administrasi Santri',
+    steps: 'Memperbarui data santri, absensi, dan informasi pendaftaran santri baru.',
+    pic: 'Staf Administrasi',
+    deadline: 'Setiap bulan',
+    evidenceTarget: 'Data santri dan arsip administrasi.',
+    status: 'kuning',
+  },
+  {
+    id: 'ap-mdtu-5',
+    institutionId: 'MDTU',
+    program: 'Pengembangan Sarana dan Prasarana',
+    steps: 'Mengidentifikasi kebutuhan fasilitas pembelajaran dan mengajukan dukungan kepada yayasan.',
+    pic: 'Kepala MDTU dan Pengurus',
+    deadline: 'Setiap semester',
+    evidenceTarget: 'Daftar kebutuhan dan dokumentasi fasilitas.',
+    status: 'merah',
   },
 ];
 
@@ -681,12 +731,30 @@ const INITIAL_SUPPORT_REQUESTS: SupportRequestItem[] = [
     resolved: false,
   },
   {
-    id: 'sr-3',
+    id: 'sr-mdtu-1',
     institutionId: 'MDTU',
-    issue: 'Belum adanya alur SPJ dan pemetaan SDM tertulis yang jelas di MDTU.',
-    impact: 'Pertanggungjawaban keuangan dan pembagian kelas Ummi/tahfizh/diniyah belum terpantau optimal.',
-    proposedSolution: 'Audit administrasi internal bersama bendahara yayasan dan penetapan kelompok belajar sebelum semester genap.',
-    foundationSupport: 'Pendampingan langsung Bendahara Yayasan dan supervisi Ketua Yayasan pada penelaahan 15–17 Des.',
+    issue: 'AC mengalami kendala dan perlu diperbaiki.',
+    impact: 'Ruang belajar menjadi kurang nyaman, terutama saat cuaca panas.',
+    proposedSolution: 'Melakukan pemeriksaan dan perbaikan AC.',
+    foundationSupport: 'Memfasilitasi biaya servis atau penggantian AC apabila diperlukan.',
+    resolved: false,
+  },
+  {
+    id: 'sr-mdtu-2',
+    institutionId: 'MDTU',
+    issue: 'Meja dan pintu membutuhkan perbaikan atau pembaruan.',
+    impact: 'Mengganggu kenyamanan dan kelancaran kegiatan pembelajaran.',
+    proposedSolution: 'Memperbaiki meja dan pintu yang rusak serta mengganti bagian yang sudah tidak layak.',
+    foundationSupport: 'Menyediakan anggaran untuk perbaikan atau pengadaan perlengkapan.',
+    resolved: false,
+  },
+  {
+    id: 'sr-mdtu-3',
+    institutionId: 'MDTU',
+    issue: 'Kamar mandi lantai atas mengalami penyumbatan karena jarang digunakan.',
+    impact: 'Fasilitas sanitasi kurang berfungsi dan tidak dapat digunakan secara optimal.',
+    proposedSolution: 'Melakukan pembersihan saluran dan pemeriksaan instalasi air.',
+    foundationSupport: 'Membantu menyediakan tenaga teknis dan biaya perbaikan saluran kamar mandi.',
     resolved: false,
   },
 ];
@@ -715,7 +783,7 @@ const INITIAL_STAGES: MonitoringStage[] = [
     deliverables: [
       { id: 'd-2-1', label: 'Laporan tertulis KB-TKQ Rumah Qur’an Temi diterima', done: false },
       { id: 'd-2-2', label: 'Laporan tertulis SDIT H. Maksudi Temi diterima', done: false },
-      { id: 'd-2-3', label: 'Laporan tertulis MDTU Qur’ani Temi diterima', done: false },
+      { id: 'd-2-3', label: "Laporan tertulis MDTU Qur'an Temi diterima", done: false },
     ],
   },
   {
@@ -815,6 +883,60 @@ export const INITIAL_MONITORING_STATE: MonitoringState = {
         '• Layanan Calon Wali Santri Baru (Bagian III No. 4 & 7): Sudah banyak masyarakat menanyakan biaya pendaftaran; diperlukan penetapan rincian biaya SPMB, brosur/banner, dan grup khusus calon wali santri baru.',
       updatedAt: '09 Des 2026',
     },
+    {
+      id: 'an-mdtu-1',
+      institutionId: 'MDTU',
+      title: 'Bagian I Asli MDTU: Evaluasi Lengkap 9 Tugas RAKOR November',
+      content:
+        '1. Sosialisasi dan pelaksanaan tupoksi — Selesai (Pembagian tugas dan tanggung jawab telah disampaikan kepada seluruh pegawai.)\n' +
+        '2. Pemetaan SDM dan pembagian tugas — Selesai (Data SDM dan pembagian tugas pegawai telah disusun)\n' +
+        '3. Kedisiplinan dan kehadiran pegawai — Selesai (Rekapitulasi kehadiran dan kedisiplinan pegawai.)\n' +
+        '4. Ketertiban SPJ dan pengajuan dana — Selesai (Dokumen SPI dan administrasi pengajuan dana.)\n' +
+        '5. Dokumentasi kegiatan — Selesai (Foto dan arsip dokumentasi kegiatan MDTU)\n' +
+        '6. Poster jadwal pembelajaran mingguan — Proses (Poster jadwal pembelajaran sedang disusun.)\n' +
+        '7. Pemeriksaan administrasi pembayaran murid — Proses (Rekapitulasi dan pemeriksaan data pembayaran murid.)\n' +
+        '8. Perbaikan mutu pembelajaran — Proses (Evaluasi kegiatan belajar mengajar dan pembelajaran santri.)\n' +
+        '9. Tindak lanjut kebutuhan fasilitas — Belum dilaksanakan (Daftar kebutuhan fasilitas yang belum terpenuhi.)',
+      updatedAt: '11 Des 2026',
+    },
+    {
+      id: 'an-mdtu-2',
+      institutionId: 'MDTU',
+      title: 'Bagian III Asli MDTU: Evaluasi 7 Aspek Persiapan SPMB TA 2027/2028',
+      content:
+        '1. Mutu pembelajaran\n   • Kondisi Saat Ini: Pembelajaran sudah menggunakan Metode Ummi dan dilengkapi dengan kegiatan hafalan serta pembelajaran diniyah.\n   • Tindak Lanjut: Meningkatkan kualitas pembelajaran dan melakukan evaluasi perkembangan belajar santri secara berkala.\n' +
+        '2. Kedisiplinan guru dan pegawai\n   • Kondisi Saat Ini: Kegiatan pembelajaran sudah berjalan, tetapi kedisiplinan dan konsistensi pelaksanaan tugas perlu terus ditingkatkan.\n   • Tindak Lanjut: Meningkatkan kedisiplinan, tanggung jawab, dan koordinasi antarguru\n' +
+        '3. Kebersihan dan keamanan lingkungan\n   • Kondisi Saat Ini: Lingkungan belajar perlu dijaga agar tetap bersih, rapi, nyaman, dan aman bagi santri.\n   • Tindak Lanjut: Membuat jadwal kebersihan serta meningkatkan pengawasan lingkungan belajar.\n' +
+        '4. Pelayanan dan komunikasi orang tua\n   • Kondisi Saat Ini: Komunikasi dengan orang tua diperlukan untuk memantau perkembangan belajar dan hafalan santri.\n   • Tindak Lanjut: Meningkatkan komunikasi dan memberikan informasi perkembangan santri secara berkala.\n' +
+        "5. Program unggulan lembaga\n   • Kondisi Saat Ini: Memiliki program pembelajaran Al-Qur'an dengan Metode Ummi, hafalan, dan pembelajaran diniyah.\n   • Tindak Lanjut: Memperkuat program unggulan dan meningkatkan kualitas pelaksanaannya.\n" +
+        '6. Dokumentasi dan portofolio murid\n   • Kondisi Saat Ini: Dokumentasi kegiatan dan perkembangan santri masih perlu ditata dan dilengkapi.\n   • Tindak Lanjut: Mengumpulkan dokumentasi kegiatan, hasil belajar, serta perkembangan hafalan santri.\n' +
+        '7. Informasi dan materi promosi\n   • Kondisi Saat Ini: Informasi mengenai kegiatan dan program lembaga perlu disampaikan secara lebih luas kepada masyarakat.\n   • Tindak Lanjut: Membuat media promosi melalui brosur, media sosial, dan informasi pendaftaran yang menarik.',
+      updatedAt: '11 Des 2026',
+    },
+    {
+      id: 'an-mdtu-3',
+      institutionId: 'MDTU',
+      title: 'Bagian III Asli MDTU: Bukti Keunggulan Tersedia & yang Masih Harus Disiapkan',
+      content:
+        'Bukti Keunggulan yang Sudah Tersedia:\n' +
+        "1. Dokumentasi kegiatan pembelajaran Al-Qur'an menggunakan Metode Ummi.\n" +
+        "2. Dokumentasi kegiatan hafalan Al-Qur'an dan pembelajaran tahfiz santri.\n" +
+        '3. Dokumentasi kegiatan pembelajaran diniyah, seperti Bahasa Arab, khot, dan praktik ibadah.\n\n' +
+        'Bukti yang Masih Harus Disiapkan:\n' +
+        '1. Foto dan video kegiatan pembelajaran serta aktivitas santri yang tersusun secara rapi.\n' +
+        '2. Rekap perkembangan hafalan dan hasil belajar santri sebagai bukti pencapaian pembelajaran.\n' +
+        '3. Brosur, profil lembaga, dan media promosi yang memuat program unggulan serta informasi pendaftaran santri baru.',
+      updatedAt: '11 Des 2026',
+    },
+    {
+      id: 'an-mdtu-4',
+      institutionId: 'MDTU',
+      title: 'Catatan Mendesak dari Laporan MDTU (Fasilitas & Pemantauan Harian)',
+      content:
+        '• Kebutuhan Fasilitas (Bagian I No. 9 & Bagian V): Berstatus Belum dilaksanakan dengan tiga kendala mendesak — AC bermasalah (ruang panas), meja & pintu rusak/perlu pembaruan, serta kamar mandi lantai atas tersumbat karena jarang digunakan.\n' +
+        '• Mutu & Kedisiplinan (Bagian II & III): Perlu pendampingan konsisten guru dalam penerapan Metode Ummi bagi perbedaan kemampuan santri, pemantauan buku hafalan mingguan, serta jadwal kebersihan dan pengawasan lingkungan belajar.',
+      updatedAt: '11 Des 2026',
+    },
   ],
   stages: INITIAL_STAGES,
   weeklyUpdates: [
@@ -838,11 +960,13 @@ export const INITIAL_MONITORING_STATE: MonitoringState = {
     },
     {
       id: 'wu-3',
-      date: '5 Des 2026',
+      date: '11 Des 2026',
       institutionId: 'MDTU',
-      author: 'Kepala MDTU',
-      progress: 'Mengidentifikasi kebutuhan penataan ulang kelompok Ummi, tahfizh, dan diniyah serta daftar santri pendampingan khusus.',
-      blocker: 'Belum memiliki arsip pengajuan SPJ dan pemetaan SDM tertulis yang rapi.',
+      author: "Mar'atus Solikha (Kepala Sekolah MDTU)",
+      progress:
+        'RAKOR internal dilaksanakan 11 Desember 2026 (hadir 7 orang). Tupoksi, pemetaan SDM, rekapitulasi kehadiran pegawai, dokumen SPI/SPJ, dan arsip dokumentasi kegiatan MDTU sudah selesai.',
+      blocker:
+        'Tindak lanjut fasilitas belum dilaksanakan (AC bermasalah, meja & pintu rusak, kamar mandi lantai atas tersumbat), serta poster jadwal mingguan, pemeriksaan pembayaran murid, dan brosur/profil SPMB masih berproses.',
     },
   ],
 };

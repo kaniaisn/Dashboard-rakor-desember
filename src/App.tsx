@@ -91,6 +91,7 @@ export default function App() {
   } | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const tkqAutoSyncedRef = useRef(false);
+  const mdtuAutoSyncedRef = useRef(false);
 
   // Listen to Firebase Auth state (non-blocking — dashboard opens immediately)
   useEffect(() => {
@@ -220,6 +221,92 @@ export default function App() {
     member,
     cloudReady,
     state.institutions.TKQ?.headName,
+    state.additionalNotes,
+    state.actionPlans,
+    state.supportRequests,
+    state.weeklyUpdates,
+  ]);
+
+  // Auto-sync official MDTU December 2026 report once when Admin IT signs in (never touches TKQ or SDIT)
+  useEffect(() => {
+    if (!user || !member) return;
+    if (member.role !== 'ketua' && !isBootstrapAdminEmail(user.email)) return;
+    if (!cloudReady || mdtuAutoSyncedRef.current) return;
+
+    const currentMdtuHead = state.institutions.MDTU?.headName ?? '';
+    const isOldMdtuPlaceholder =
+      currentMdtuHead === 'Kepala MDTU Qur’ani Temi' ||
+      currentMdtuHead === "Kepala MDTU Qur'ani Temi";
+
+    if (isOldMdtuPlaceholder) {
+      mdtuAutoSyncedRef.current = true;
+      void syncSingleInstitutionToFirestore('MDTU', INITIAL_MONITORING_STATE, user.uid)
+        .then((updated) => {
+          if (updated) {
+            try {
+              localStorage.setItem('yalesen_mdtu_des2026_notes_v1', '1');
+            } catch {
+              // ignore storage errors
+            }
+            setImportNotice({
+              type: 'success',
+              text: "Laporan resmi MDTU Qur'an Temi (11 Des 2026 — Kepala Sekolah: Mar'atus Solikha) beserta seluruh lampiran berhasil disinkronkan ke Firebase.",
+            });
+            setTimeout(() => setImportNotice(null), 6000);
+          }
+        })
+        .catch(() => {});
+      return;
+    }
+
+    const hasFullMdtuNotes = state.additionalNotes.some((n) => n.id === 'an-mdtu-4');
+    let alreadyBackfilledMdtu = false;
+    try {
+      alreadyBackfilledMdtu = localStorage.getItem('yalesen_mdtu_des2026_notes_v1') === '1';
+    } catch {
+      alreadyBackfilledMdtu = false;
+    }
+
+    if (!hasFullMdtuNotes && !alreadyBackfilledMdtu) {
+      mdtuAutoSyncedRef.current = true;
+      const defaultMdtuNotes = INITIAL_MONITORING_STATE.additionalNotes.filter(
+        (n) => n.institutionId === 'MDTU'
+      );
+      const customMdtuNotes = state.additionalNotes.filter(
+        (n) =>
+          n.institutionId === 'MDTU' &&
+          !defaultMdtuNotes.some((def) => def.id === n.id)
+      );
+      const otherInstNotes = state.additionalNotes.filter((n) => n.institutionId !== 'MDTU');
+      const mergedNotes = [...defaultMdtuNotes, ...customMdtuNotes, ...otherInstNotes];
+
+      void saveInstitutionLogsToFirestore(
+        'MDTU',
+        state.actionPlans,
+        state.supportRequests,
+        state.weeklyUpdates,
+        user.uid,
+        mergedNotes
+      )
+        .then(() => {
+          try {
+            localStorage.setItem('yalesen_mdtu_des2026_notes_v1', '1');
+          } catch {
+            // ignore storage errors
+          }
+          setImportNotice({
+            type: 'success',
+            text: "Seluruh catatan & lampiran lengkap MDTU (Bagian I, III, & kendala fasilitas) berhasil diperbarui ke Firebase.",
+          });
+          setTimeout(() => setImportNotice(null), 6000);
+        })
+        .catch(() => {});
+    }
+  }, [
+    user,
+    member,
+    cloudReady,
+    state.institutions.MDTU?.headName,
     state.additionalNotes,
     state.actionPlans,
     state.supportRequests,
