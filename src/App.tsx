@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import {
   ActionPlanItem,
+  AdditionalNoteItem,
   CellRecord,
   IndicatorStatus,
   InstitutionId,
@@ -57,8 +58,8 @@ import { CellInspectorDrawer } from './components/CellInspectorDrawer';
 type NavTab = 'matrix' | 'institution' | 'timeline' | 'report' | 'guidelines';
 
 const NAV_ITEMS: { id: NavTab; label: string; icon: typeof LayoutGrid }[] = [
-  { id: 'matrix', label: 'Matriks Pemantauan', icon: LayoutGrid },
-  { id: 'institution', label: 'Detail Lembaga', icon: Building2 },
+  { id: 'matrix', label: 'Pantauan Lembaga', icon: LayoutGrid },
+  { id: 'institution', label: 'Evaluasi & Rencana Aksi', icon: Building2 },
   { id: 'timeline', label: 'Alur & Progres', icon: CalendarCheck },
   { id: 'report', label: 'Laporan Tertulis', icon: FileSpreadsheet },
   { id: 'guidelines', label: 'Panduan & SPMB', icon: BookOpen },
@@ -320,6 +321,7 @@ export default function App() {
       ),
       actionPlans: state.actionPlans.filter((a) => a.institutionId === institutionId),
       supportRequests: state.supportRequests.filter((s) => s.institutionId === institutionId),
+      additionalNotes: state.additionalNotes.filter((n) => n.institutionId === institutionId),
       weeklyUpdates: state.weeklyUpdates.filter((w) => w.institutionId === institutionId),
     };
 
@@ -389,10 +391,15 @@ export default function App() {
       const importedWeekly = (parsed.weeklyUpdates ?? []).filter(
         (w) => w.institutionId === instId
       );
+      const otherNotes = state.additionalNotes.filter((n) => n.institutionId !== instId);
+      const importedNotes = (parsed.additionalNotes ?? []).filter(
+        (n) => n.institutionId === instId
+      );
 
       const nextActionPlans = [...importedActions, ...otherActions];
       const nextSupportRequests = [...importedSupports, ...otherSupports];
       const nextWeeklyUpdates = [...importedWeekly, ...otherWeekly];
+      const nextAdditionalNotes = [...importedNotes, ...otherNotes];
 
       setState((prev) => ({
         ...prev,
@@ -403,6 +410,7 @@ export default function App() {
         cells: nextCells,
         actionPlans: nextActionPlans,
         supportRequests: nextSupportRequests,
+        additionalNotes: nextAdditionalNotes,
         weeklyUpdates: nextWeeklyUpdates,
       }));
 
@@ -415,7 +423,8 @@ export default function App() {
             nextActionPlans,
             nextSupportRequests,
             nextWeeklyUpdates,
-            user.uid
+            user.uid,
+            nextAdditionalNotes
           ),
         ]);
       }
@@ -452,7 +461,27 @@ export default function App() {
         nextActionPlans,
         state.supportRequests,
         state.weeklyUpdates,
-        user.uid
+        user.uid,
+        state.additionalNotes
+      );
+    }
+  };
+
+  const handleUpdateActionPlan = async (updated: ActionPlanItem) => {
+    if (!canEditInstitution(updated.institutionId)) return;
+    const nextActionPlans = state.actionPlans.map((p) => (p.id === updated.id ? updated : p));
+    setState((prev) => ({
+      ...prev,
+      actionPlans: nextActionPlans,
+    }));
+    if (isCloudAuthorized && user) {
+      await saveInstitutionLogsToFirestore(
+        updated.institutionId,
+        nextActionPlans,
+        state.supportRequests,
+        state.weeklyUpdates,
+        user.uid,
+        state.additionalNotes
       );
     }
   };
@@ -471,7 +500,8 @@ export default function App() {
         nextActionPlans,
         state.supportRequests,
         state.weeklyUpdates,
-        user.uid
+        user.uid,
+        state.additionalNotes
       );
     }
   };
@@ -490,7 +520,8 @@ export default function App() {
         nextActionPlans,
         state.supportRequests,
         state.weeklyUpdates,
-        user.uid
+        user.uid,
+        state.additionalNotes
       );
     }
   };
@@ -512,7 +543,8 @@ export default function App() {
         state.actionPlans,
         nextSupports,
         state.weeklyUpdates,
-        user.uid
+        user.uid,
+        state.additionalNotes
       );
     }
   };
@@ -534,7 +566,117 @@ export default function App() {
         state.actionPlans,
         nextSupports,
         state.weeklyUpdates,
-        user.uid
+        user.uid,
+        state.additionalNotes
+      );
+    }
+  };
+
+  const handleUpdateSupportRequest = async (updated: SupportRequestItem) => {
+    if (!canEditInstitution(updated.institutionId)) return;
+    const nextSupports = state.supportRequests.map((s) => (s.id === updated.id ? updated : s));
+    setState((prev) => ({
+      ...prev,
+      supportRequests: nextSupports,
+    }));
+    if (isCloudAuthorized && user) {
+      await saveInstitutionLogsToFirestore(
+        updated.institutionId,
+        state.actionPlans,
+        nextSupports,
+        state.weeklyUpdates,
+        user.uid,
+        state.additionalNotes
+      );
+    }
+  };
+
+  const handleDeleteSupportRequest = async (id: string) => {
+    const target = state.supportRequests.find((s) => s.id === id);
+    if (!target || !canEditInstitution(target.institutionId)) return;
+    const nextSupports = state.supportRequests.filter((s) => s.id !== id);
+    setState((prev) => ({
+      ...prev,
+      supportRequests: nextSupports,
+    }));
+    if (isCloudAuthorized && user) {
+      await saveInstitutionLogsToFirestore(
+        target.institutionId,
+        state.actionPlans,
+        nextSupports,
+        state.weeklyUpdates,
+        user.uid,
+        state.additionalNotes
+      );
+    }
+  };
+
+  const handleAddAdditionalNote = async (
+    item: Omit<AdditionalNoteItem, 'id' | 'updatedAt'>
+  ) => {
+    if (!canEditInstitution(item.institutionId)) return;
+    const todayFormatted = new Intl.DateTimeFormat('id-ID', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    }).format(new Date());
+    const newItem: AdditionalNoteItem = {
+      ...item,
+      id: `an-${Date.now()}`,
+      updatedAt: todayFormatted,
+    };
+    const nextNotes = [newItem, ...state.additionalNotes];
+    setState((prev) => ({
+      ...prev,
+      additionalNotes: nextNotes,
+    }));
+    if (isCloudAuthorized && user) {
+      await saveInstitutionLogsToFirestore(
+        item.institutionId,
+        state.actionPlans,
+        state.supportRequests,
+        state.weeklyUpdates,
+        user.uid,
+        nextNotes
+      );
+    }
+  };
+
+  const handleUpdateAdditionalNote = async (updated: AdditionalNoteItem) => {
+    if (!canEditInstitution(updated.institutionId)) return;
+    const nextNotes = state.additionalNotes.map((n) => (n.id === updated.id ? updated : n));
+    setState((prev) => ({
+      ...prev,
+      additionalNotes: nextNotes,
+    }));
+    if (isCloudAuthorized && user) {
+      await saveInstitutionLogsToFirestore(
+        updated.institutionId,
+        state.actionPlans,
+        state.supportRequests,
+        state.weeklyUpdates,
+        user.uid,
+        nextNotes
+      );
+    }
+  };
+
+  const handleDeleteAdditionalNote = async (id: string) => {
+    const target = state.additionalNotes.find((n) => n.id === id);
+    if (!target || !canEditInstitution(target.institutionId)) return;
+    const nextNotes = state.additionalNotes.filter((n) => n.id !== id);
+    setState((prev) => ({
+      ...prev,
+      additionalNotes: nextNotes,
+    }));
+    if (isCloudAuthorized && user) {
+      await saveInstitutionLogsToFirestore(
+        target.institutionId,
+        state.actionPlans,
+        state.supportRequests,
+        state.weeklyUpdates,
+        user.uid,
+        nextNotes
       );
     }
   };
@@ -601,7 +743,8 @@ export default function App() {
         state.actionPlans,
         state.supportRequests,
         nextWeekly,
-        user.uid
+        user.uid,
+        state.additionalNotes
       );
     }
   };
@@ -638,13 +781,13 @@ export default function App() {
   const currentBreadcrumb = (() => {
     switch (activeTab) {
       case 'matrix':
-        return 'Matriks 8 Indikator';
+        return `Pantauan Lembaga / ${selectedInstitution}`;
       case 'institution':
-        return `Detail Lembaga / ${selectedInstitution}`;
+        return `Evaluasi & Rencana Aksi / ${selectedInstitution}`;
       case 'timeline':
         return 'Alur & Progres Mingguan';
       case 'report':
-        return 'Laporan Tertulis Lembaga';
+        return `Laporan Tertulis / ${selectedInstitution}`;
       case 'guidelines':
         return 'Panduan & Target SPMB';
     }
@@ -913,6 +1056,9 @@ export default function App() {
 
             {activeTab === 'matrix' && (
               <MatrixView
+                selectedInstitution={selectedInstitution}
+                onSelectInstitution={setSelectedInstitution}
+                institutions={state.institutions}
                 cells={state.cells}
                 stages={state.stages}
                 editableScope={editableScope}
@@ -932,15 +1078,22 @@ export default function App() {
                 cells={state.cells}
                 actionPlans={state.actionPlans}
                 supportRequests={state.supportRequests}
+                additionalNotes={state.additionalNotes}
                 canEditInstitution={canEditInstitution(selectedInstitution)}
                 canResolveSupport={isAdminIt}
-                onSelectCell={handleSelectCell}
+                onOpenIndicators={() => setActiveTab('matrix')}
                 onUpdateInstitutionInfo={handleUpdateInstitutionInfo}
                 onAddActionPlan={handleAddActionPlan}
+                onUpdateActionPlan={handleUpdateActionPlan}
                 onUpdateActionStatus={handleUpdateActionStatus}
                 onDeleteActionPlan={handleDeleteActionPlan}
                 onToggleSupportResolved={handleToggleSupportResolved}
                 onAddSupportRequest={handleAddSupportRequest}
+                onUpdateSupportRequest={handleUpdateSupportRequest}
+                onDeleteSupportRequest={handleDeleteSupportRequest}
+                onAddAdditionalNote={handleAddAdditionalNote}
+                onUpdateAdditionalNote={handleUpdateAdditionalNote}
+                onDeleteAdditionalNote={handleDeleteAdditionalNote}
                 onExportInstitutionJson={handleExportInstitutionJson}
                 onOpenReportForInstitution={(id) => {
                   setSelectedInstitution(id);
@@ -968,6 +1121,7 @@ export default function App() {
                 cells={state.cells}
                 actionPlans={state.actionPlans}
                 supportRequests={state.supportRequests}
+                additionalNotes={state.additionalNotes}
                 onExportCsv={handleExportCsv}
                 onExportInstitutionJson={handleExportInstitutionJson}
               />

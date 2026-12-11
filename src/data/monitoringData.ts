@@ -705,6 +705,7 @@ export const INITIAL_MONITORING_STATE: MonitoringState = {
   institutions: INSTITUTIONS,
   actionPlans: INITIAL_ACTION_PLANS,
   supportRequests: INITIAL_SUPPORT_REQUESTS,
+  additionalNotes: [],
   stages: INITIAL_STAGES,
   weeklyUpdates: [
     {

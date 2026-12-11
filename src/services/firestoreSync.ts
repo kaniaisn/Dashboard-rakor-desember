@@ -19,6 +19,7 @@ import {
 import { OperationType, db, handleFirestoreError } from '../firebase';
 import {
   ActionPlanItem,
+  AdditionalNoteItem,
   CellRecord,
   InstitutionId,
   InstitutionInfo,
@@ -219,6 +220,7 @@ export async function seedInitialDatabaseIfNeeded(uid: string, forceReset = fals
         actionPlans: actionPlans.slice(0, 30),
         supportRequests: supportRequests.slice(0, 20),
         weeklyUpdates: weeklyUpdates.slice(0, 30),
+        additionalNotes: [],
         updatedBy: uid,
         updatedAt: serverTimestamp(),
       });
@@ -352,6 +354,7 @@ export function subscribeToMonitoringState(
               actionPlans?: ActionPlanItem[];
               supportRequests?: SupportRequestItem[];
               weeklyUpdates?: MonitoringState['weeklyUpdates'];
+              additionalNotes?: AdditionalNoteItem[];
             };
             onUpdate((prev) => ({
               ...prev,
@@ -366,6 +369,10 @@ export function subscribeToMonitoringState(
               weeklyUpdates: [
                 ...(data.weeklyUpdates ?? []),
                 ...prev.weeklyUpdates.filter((w) => w.institutionId !== instId),
+              ],
+              additionalNotes: [
+                ...(data.additionalNotes ?? []),
+                ...(prev.additionalNotes ?? []).filter((n) => n.institutionId !== instId),
               ],
             }));
           }
@@ -496,7 +503,8 @@ export async function saveInstitutionLogsToFirestore(
   actionPlans: ActionPlanItem[],
   supportRequests: SupportRequestItem[],
   weeklyUpdates: MonitoringState['weeklyUpdates'],
-  uid: string
+  uid: string,
+  additionalNotes: AdditionalNoteItem[] = []
 ): Promise<void> {
   const path = `institutionLogs/${institutionId}`;
   try {
@@ -508,6 +516,9 @@ export async function saveInstitutionLogsToFirestore(
       weeklyUpdates: weeklyUpdates
         .filter((w) => w.institutionId === institutionId)
         .slice(0, 30),
+      additionalNotes: additionalNotes
+        .filter((n) => n.institutionId === institutionId)
+        .slice(0, 20),
       updatedBy: uid,
       updatedAt: serverTimestamp(),
     });

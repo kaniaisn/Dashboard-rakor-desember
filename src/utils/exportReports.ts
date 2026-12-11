@@ -119,6 +119,22 @@ export function exportMatrixToCsv(state: MonitoringState): void {
     }
   }
 
+  if (state.additionalNotes.length > 0) {
+    lines.push('');
+    lines.push(rowLine(['BAGIAN C. CATATAN & LAMPIRAN TAMBAHAN LEMBAGA']));
+    lines.push(rowLine(['Lembaga', 'Judul Tambahan', 'Isi / Keterangan', 'Tanggal']));
+    for (const note of state.additionalNotes) {
+      lines.push(
+        rowLine([
+          state.institutions[note.institutionId]?.fullName ?? note.institutionId,
+          note.title,
+          note.content,
+          note.updatedAt,
+        ])
+      );
+    }
+  }
+
   const csvContent = lines.join('\r\n');
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
@@ -373,6 +389,40 @@ export async function exportMatrixToExcel(state: MonitoringState): Promise<void>
       data: actionRows,
     },
   ];
+
+  if (state.additionalNotes.length > 0) {
+    const noteRows: Row[] = [
+      [
+        {
+          value: 'CATATAN & LAMPIRAN TAMBAHAN LAPORAN LEMBAGA',
+          columnSpan: 4,
+          ...titleStyle,
+        },
+      ],
+      [],
+      [
+        { value: 'Lembaga', ...headerStyle },
+        { value: 'Judul Bagian Tambahan', ...headerStyle },
+        { value: 'Isi / Keterangan', ...headerStyle },
+        { value: 'Pembaruan', ...headerStyle },
+      ],
+    ];
+    for (const note of state.additionalNotes) {
+      noteRows.push([
+        { value: note.institutionId, fontWeight: 'bold', ...baseCellStyle },
+        { value: note.title, fontWeight: 'bold', ...baseCellStyle },
+        { value: note.content, ...baseCellStyle },
+        { value: note.updatedAt, ...baseCellStyle },
+      ]);
+    }
+    sheets.push({
+      sheet: 'Catatan Tambahan',
+      orientation: 'landscape',
+      stickyRowsCount: 3,
+      columns: [{ width: 12 }, { width: 34 }, { width: 58 }, { width: 18 }],
+      data: noteRows,
+    });
+  }
 
   await writeXlsxFile(sheets, {
     fontFamily: 'Calibri',

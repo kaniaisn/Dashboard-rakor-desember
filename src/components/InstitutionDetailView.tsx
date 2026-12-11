@@ -1,16 +1,19 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Plus,
-  Trash2,
+  ArrowRight,
+  Check,
   CheckCircle2,
   Circle,
-  Pencil,
   FileDown,
   FileSpreadsheet,
-  Check,
+  Pencil,
+  Plus,
+  Trash2,
+  X,
 } from 'lucide-react';
 import {
   ActionPlanItem,
+  AdditionalNoteItem,
   CellRecord,
   IndicatorStatus,
   InstitutionId,
@@ -27,15 +30,22 @@ interface InstitutionDetailViewProps {
   cells: Record<string, CellRecord>;
   actionPlans: ActionPlanItem[];
   supportRequests: SupportRequestItem[];
+  additionalNotes: AdditionalNoteItem[];
   canEditInstitution?: boolean;
   canResolveSupport?: boolean;
-  onSelectCell: (institutionId: InstitutionId, indicatorId: string) => void;
+  onOpenIndicators: () => void;
   onUpdateInstitutionInfo: (id: InstitutionId, updated: InstitutionInfo) => void;
   onAddActionPlan: (item: Omit<ActionPlanItem, 'id'>) => void;
+  onUpdateActionPlan: (updated: ActionPlanItem) => void;
   onUpdateActionStatus: (id: string, status: IndicatorStatus) => void;
   onDeleteActionPlan: (id: string) => void;
   onToggleSupportResolved: (id: string) => void;
   onAddSupportRequest: (item: Omit<SupportRequestItem, 'id'>) => void;
+  onUpdateSupportRequest: (updated: SupportRequestItem) => void;
+  onDeleteSupportRequest: (id: string) => void;
+  onAddAdditionalNote: (item: Omit<AdditionalNoteItem, 'id' | 'updatedAt'>) => void;
+  onUpdateAdditionalNote: (updated: AdditionalNoteItem) => void;
+  onDeleteAdditionalNote: (id: string) => void;
   onExportInstitutionJson: (id: InstitutionId) => void;
   onOpenReportForInstitution: (id: InstitutionId) => void;
 }
@@ -49,50 +59,84 @@ export function InstitutionDetailView({
   cells,
   actionPlans,
   supportRequests,
+  additionalNotes,
   canEditInstitution = true,
   canResolveSupport = true,
-  onSelectCell,
+  onOpenIndicators,
   onUpdateInstitutionInfo,
   onAddActionPlan,
+  onUpdateActionPlan,
   onUpdateActionStatus,
   onDeleteActionPlan,
   onToggleSupportResolved,
   onAddSupportRequest,
+  onUpdateSupportRequest,
+  onDeleteSupportRequest,
+  onAddAdditionalNote,
+  onUpdateAdditionalNote,
+  onDeleteAdditionalNote,
   onExportInstitutionJson,
   onOpenReportForInstitution,
 }: InstitutionDetailViewProps) {
   const info = institutions[selectedInstitution];
   const instActions = actionPlans.filter((a) => a.institutionId === selectedInstitution);
   const instSupports = supportRequests.filter((s) => s.institutionId === selectedInstitution);
+  const instNotes = additionalNotes.filter((n) => n.institutionId === selectedInstitution);
+
+  const indicatorSummary = useMemo(() => {
+    const instCells = INDICATORS.map((ind) => cells[makeCellKey(selectedInstitution, ind.id)]).filter(
+      Boolean
+    );
+    return {
+      total: instCells.length,
+      hijau: instCells.filter((c) => c.status === 'hijau').length,
+      kuning: instCells.filter((c) => c.status === 'kuning').length,
+      merah: instCells.filter((c) => c.status === 'merah').length,
+    };
+  }, [cells, selectedInstitution]);
 
   const [editingProfile, setEditingProfile] = useState(false);
   const [profileDraft, setProfileDraft] = useState<InstitutionInfo>(info);
   const [profileSaved, setProfileSaved] = useState(false);
+
+  const [showActionForm, setShowActionForm] = useState(false);
+  const [editingActionId, setEditingActionId] = useState<string | null>(null);
+  const [actionDraft, setActionDraft] = useState({
+    program: '',
+    steps: '',
+    pic: '',
+    deadline: '',
+    evidenceTarget: '',
+    status: 'kuning' as IndicatorStatus,
+  });
+
+  const [showSupportForm, setShowSupportForm] = useState(false);
+  const [editingSupportId, setEditingSupportId] = useState<string | null>(null);
+  const [supportDraft, setSupportDraft] = useState({
+    issue: '',
+    impact: '',
+    proposedSolution: '',
+    foundationSupport: '',
+  });
+
+  const [showNoteForm, setShowNoteForm] = useState(false);
+  const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
+  const [noteDraft, setNoteDraft] = useState({
+    title: '',
+    content: '',
+  });
 
   useEffect(() => {
     setProfileDraft(institutions[selectedInstitution]);
     setEditingProfile(false);
     setProfileSaved(false);
     setShowActionForm(false);
+    setEditingActionId(null);
     setShowSupportForm(false);
+    setEditingSupportId(null);
+    setShowNoteForm(false);
+    setEditingNoteId(null);
   }, [selectedInstitution, institutions]);
-
-  const [showActionForm, setShowActionForm] = useState(false);
-  const [newAction, setNewAction] = useState({
-    program: '',
-    steps: '',
-    pic: '',
-    deadline: '',
-    evidenceTarget: '',
-  });
-
-  const [showSupportForm, setShowSupportForm] = useState(false);
-  const [newSupport, setNewSupport] = useState({
-    issue: '',
-    impact: '',
-    proposedSolution: '',
-    foundationSupport: '',
-  });
 
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
@@ -120,41 +164,173 @@ export function InstitutionDetailView({
     });
   };
 
-  const handleActionSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newAction.program.trim() || !newAction.pic.trim()) return;
-    onAddActionPlan({
-      institutionId: selectedInstitution,
-      program: newAction.program.trim(),
-      steps: newAction.steps.trim() || '-',
-      pic: newAction.pic.trim(),
-      deadline: newAction.deadline.trim() || '14 Des 2026',
-      evidenceTarget: newAction.evidenceTarget.trim() || 'Dokumentasi pelaksanaan',
+  const addListField = (field: 'strengths' | 'challenges' | 'priorities' | 'advantagesForSpmb') => {
+    setProfileDraft((prev) => {
+      if (prev[field].length >= 5) return prev;
+      return { ...prev, [field]: [...prev[field], ''] };
+    });
+  };
+
+  const removeListField = (
+    field: 'strengths' | 'challenges' | 'priorities' | 'advantagesForSpmb',
+    index: number
+  ) => {
+    setProfileDraft((prev) => {
+      if (prev[field].length <= 1) return prev;
+      return { ...prev, [field]: prev[field].filter((_, i) => i !== index) };
+    });
+  };
+
+  const openNewActionForm = () => {
+    setEditingActionId(null);
+    setActionDraft({
+      program: '',
+      steps: '',
+      pic: '',
+      deadline: '',
+      evidenceTarget: '',
       status: 'kuning',
     });
-    setNewAction({ program: '', steps: '', pic: '', deadline: '', evidenceTarget: '' });
+    setShowActionForm((prev) => !prev);
+  };
+
+  const openEditActionForm = (plan: ActionPlanItem) => {
+    setEditingActionId(plan.id);
+    setActionDraft({
+      program: plan.program,
+      steps: plan.steps,
+      pic: plan.pic,
+      deadline: plan.deadline,
+      evidenceTarget: plan.evidenceTarget,
+      status: plan.status,
+    });
+    setShowActionForm(true);
+  };
+
+  const handleActionSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!actionDraft.program.trim() || !actionDraft.pic.trim()) return;
+
+    if (editingActionId) {
+      onUpdateActionPlan({
+        id: editingActionId,
+        institutionId: selectedInstitution,
+        program: actionDraft.program.trim(),
+        steps: actionDraft.steps.trim() || '-',
+        pic: actionDraft.pic.trim(),
+        deadline: actionDraft.deadline.trim() || '14 Des 2026',
+        evidenceTarget: actionDraft.evidenceTarget.trim() || 'Dokumentasi pelaksanaan',
+        status: actionDraft.status,
+      });
+    } else {
+      onAddActionPlan({
+        institutionId: selectedInstitution,
+        program: actionDraft.program.trim(),
+        steps: actionDraft.steps.trim() || '-',
+        pic: actionDraft.pic.trim(),
+        deadline: actionDraft.deadline.trim() || '14 Des 2026',
+        evidenceTarget: actionDraft.evidenceTarget.trim() || 'Dokumentasi pelaksanaan',
+        status: actionDraft.status,
+      });
+    }
+
+    setEditingActionId(null);
     setShowActionForm(false);
+  };
+
+  const openNewSupportForm = () => {
+    setEditingSupportId(null);
+    setSupportDraft({
+      issue: '',
+      impact: '',
+      proposedSolution: '',
+      foundationSupport: '',
+    });
+    setShowSupportForm((prev) => !prev);
+  };
+
+  const openEditSupportForm = (item: SupportRequestItem) => {
+    setEditingSupportId(item.id);
+    setSupportDraft({
+      issue: item.issue,
+      impact: item.impact,
+      proposedSolution: item.proposedSolution,
+      foundationSupport: item.foundationSupport,
+    });
+    setShowSupportForm(true);
   };
 
   const handleSupportSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newSupport.issue.trim() || !newSupport.foundationSupport.trim()) return;
-    onAddSupportRequest({
-      institutionId: selectedInstitution,
-      issue: newSupport.issue.trim(),
-      impact: newSupport.impact.trim() || '-',
-      proposedSolution: newSupport.proposedSolution.trim() || '-',
-      foundationSupport: newSupport.foundationSupport.trim(),
-      resolved: false,
-    });
-    setNewSupport({ issue: '', impact: '', proposedSolution: '', foundationSupport: '' });
+    if (!supportDraft.issue.trim() || !supportDraft.foundationSupport.trim()) return;
+
+    if (editingSupportId) {
+      const existing = instSupports.find((s) => s.id === editingSupportId);
+      onUpdateSupportRequest({
+        id: editingSupportId,
+        institutionId: selectedInstitution,
+        issue: supportDraft.issue.trim(),
+        impact: supportDraft.impact.trim() || '-',
+        proposedSolution: supportDraft.proposedSolution.trim() || '-',
+        foundationSupport: supportDraft.foundationSupport.trim(),
+        resolved: existing?.resolved ?? false,
+      });
+    } else {
+      onAddSupportRequest({
+        institutionId: selectedInstitution,
+        issue: supportDraft.issue.trim(),
+        impact: supportDraft.impact.trim() || '-',
+        proposedSolution: supportDraft.proposedSolution.trim() || '-',
+        foundationSupport: supportDraft.foundationSupport.trim(),
+        resolved: false,
+      });
+    }
+
+    setEditingSupportId(null);
     setShowSupportForm(false);
   };
 
-  const instCells = INDICATORS.map((ind) => ({
-    indicator: ind,
-    cell: cells[makeCellKey(selectedInstitution, ind.id)],
-  }));
+  const openNewNoteForm = () => {
+    setEditingNoteId(null);
+    setNoteDraft({ title: '', content: '' });
+    setShowNoteForm((prev) => !prev);
+  };
+
+  const openEditNoteForm = (note: AdditionalNoteItem) => {
+    setEditingNoteId(note.id);
+    setNoteDraft({ title: note.title, content: note.content });
+    setShowNoteForm(true);
+  };
+
+  const handleNoteSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!noteDraft.title.trim() || !noteDraft.content.trim()) return;
+
+    if (editingNoteId) {
+      const todayFormatted = new Intl.DateTimeFormat('id-ID', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      }).format(new Date());
+
+      onUpdateAdditionalNote({
+        id: editingNoteId,
+        institutionId: selectedInstitution,
+        title: noteDraft.title.trim(),
+        content: noteDraft.content.trim(),
+        updatedAt: todayFormatted,
+      });
+    } else {
+      onAddAdditionalNote({
+        institutionId: selectedInstitution,
+        title: noteDraft.title.trim(),
+        content: noteDraft.content.trim(),
+      });
+    }
+
+    setEditingNoteId(null);
+    setShowNoteForm(false);
+  };
 
   return (
     <div className="space-y-8">
@@ -162,7 +338,7 @@ export function InstitutionDetailView({
       <div className="flex flex-col justify-between gap-4 border-b border-slate-200/80 pb-6 lg:flex-row lg:items-end">
         <div>
           <p className="text-xs font-medium text-teal-800">
-            Lembar Kerja Lembaga · {info.headName}
+            Evaluasi, Rencana Aksi & Tambahan Laporan · {info.headName}
           </p>
           <h1 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-slate-900">
             {info.fullName}
@@ -210,67 +386,36 @@ export function InstitutionDetailView({
         </div>
       </div>
 
-      {/* 8 Indikator Pemantauan untuk Lembaga Ini */}
-      <section className="overflow-hidden rounded-lg border border-slate-200/90 bg-white">
-        <div className="border-b border-slate-200/80 px-6 py-4">
-          <h2 className="font-display text-base font-semibold text-slate-900">
-            Status 8 Indikator — {info.shortName}
-          </h2>
-          <p className="mt-0.5 text-xs text-slate-500">
-            Klik baris mana saja untuk membaca bukti pelaksanaan dan memperbarui status
-          </p>
+      {/* Slim Indicator Summary Link (Avoids Duplicating the 8-Row Table) */}
+      <section className="flex flex-col justify-between gap-3 rounded-lg border border-slate-200/90 bg-white px-6 py-4 sm:flex-row sm:items-center">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-600">
+          <span className="font-semibold text-slate-900">
+            Ringkasan 8 Indikator {info.shortName}:
+          </span>
+          <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700 tabular-nums">
+            <span className="h-2 w-2 rounded-full bg-emerald-600" aria-hidden="true" />
+            {indicatorSummary.hijau} Hijau
+          </span>
+          <span className="inline-flex items-center gap-1.5 font-medium text-amber-700 tabular-nums">
+            <span className="h-2 w-2 rounded-full bg-amber-500" aria-hidden="true" />
+            {indicatorSummary.kuning} Kuning
+          </span>
+          <span className="inline-flex items-center gap-1.5 font-medium text-red-700 tabular-nums">
+            <span className="h-2 w-2 rounded-full bg-red-600" aria-hidden="true" />
+            {indicatorSummary.merah} Merah
+          </span>
         </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[780px] border-collapse text-left">
-            <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-semibold text-slate-600">
-                <th className="w-[24%] px-5 py-3.5">Indikator</th>
-                <th className="w-[15%] px-5 py-3.5">Status</th>
-                <th className="w-[35%] px-5 py-3.5">Kondisi & Tindak Lanjut</th>
-                <th className="w-[14%] px-5 py-3.5">PIC</th>
-                <th className="w-[12%] px-5 py-3.5 text-right">Tenggat</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200/80 text-[13px]">
-              {instCells.map(({ indicator, cell }) => {
-                if (!cell) return null;
-                return (
-                  <tr
-                    key={indicator.id}
-                    onClick={() => onSelectCell(selectedInstitution, indicator.id)}
-                    className="cursor-pointer transition-colors hover:bg-slate-50/70"
-                  >
-                    <td className="px-5 py-4 align-top">
-                      <span className="mr-2 font-mono text-xs text-slate-400 tabular-nums">
-                        {String(indicator.order).padStart(2, '0')}
-                      </span>
-                      <span className="font-medium text-slate-900">{indicator.label}</span>
-                    </td>
-                    <td className="px-5 py-4 align-top">
-                      <StatusIndicator status={cell.status} compact />
-                    </td>
-                    <td className="px-5 py-4 align-top leading-relaxed text-slate-700">
-                      <div>{cell.summary}</div>
-                      <div className="mt-1.5 text-xs text-slate-500">
-                        Tindak lanjut: {cell.actionRequired}
-                      </div>
-                    </td>
-                    <td className="px-5 py-4 align-top text-xs font-medium text-slate-700">
-                      {cell.pic}
-                    </td>
-                    <td className="px-5 py-4 align-top text-right font-mono text-xs text-slate-600 tabular-nums">
-                      {cell.deadline}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <button
+          type="button"
+          onClick={onOpenIndicators}
+          className="inline-flex items-center gap-1.5 self-start text-xs font-medium text-teal-800 transition-colors hover:text-teal-950 sm:self-auto whitespace-nowrap shrink-0"
+        >
+          <span>Lihat & Kelola 8 Indikator</span>
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
       </section>
 
-      {/* Bagian II & III: Evaluasi Mutu & Identitas Laporan (Editable by Kepala Lembaga) */}
+      {/* Bagian II & III: Evaluasi Mutu & Identitas Laporan */}
       <section className="rounded-lg border border-slate-200/90 bg-white">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 px-6 py-4">
           <div>
@@ -278,7 +423,8 @@ export function InstitutionDetailView({
               Identitas Pelapor & Evaluasi Mutu Lembaga (Bagian II–III)
             </h2>
             <p className="mt-0.5 text-xs text-slate-500">
-              Data ini mengisi kop laporan, kekuatan, tantangan, prioritas, dan keunggulan SPMB
+              Poin dapat disesuaikan secara fleksibel (1–5 poin per bagian) mengikuti isi laporan
+              lembaga
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -298,14 +444,14 @@ export function InstitutionDetailView({
                 className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
               >
                 <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{editingProfile ? 'Tutup Editor' : 'Edit Profil & Evaluasi Mutu'}</span>
+                <span>{editingProfile ? 'Tutup Editor' : 'Edit Profil & Evaluasi'}</span>
               </button>
             )}
           </div>
         </div>
 
         {editingProfile ? (
-          <form onSubmit={handleSaveProfile} className="space-y-5 p-5">
+          <form onSubmit={handleSaveProfile} className="space-y-6 p-6">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               <div>
                 <label className="block text-xs font-semibold text-slate-700">
@@ -315,10 +461,8 @@ export function InstitutionDetailView({
                   type="text"
                   required
                   value={profileDraft.headName}
-                  onChange={(e) =>
-                    setProfileDraft({ ...profileDraft, headName: e.target.value })
-                  }
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+                  onChange={(e) => setProfileDraft({ ...profileDraft, headName: e.target.value })}
+                  className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2 text-[13px] text-slate-900 focus:border-teal-700 focus:outline-none"
                 />
               </div>
               <div>
@@ -332,7 +476,7 @@ export function InstitutionDetailView({
                   onChange={(e) =>
                     setProfileDraft({ ...profileDraft, rakorAttendance: e.target.value })
                   }
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+                  className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2 text-[13px] text-slate-900 focus:border-teal-700 focus:outline-none"
                 />
               </div>
               <div>
@@ -342,10 +486,8 @@ export function InstitutionDetailView({
                 <input
                   type="text"
                   value={profileDraft.reportDate ?? '14 Desember 2026'}
-                  onChange={(e) =>
-                    setProfileDraft({ ...profileDraft, reportDate: e.target.value })
-                  }
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+                  onChange={(e) => setProfileDraft({ ...profileDraft, reportDate: e.target.value })}
+                  className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2 text-[13px] text-slate-900 focus:border-teal-700 focus:outline-none"
                 />
               </div>
             </div>
@@ -357,36 +499,56 @@ export function InstitutionDetailView({
               <input
                 type="text"
                 value={profileDraft.focusSpmb}
-                onChange={(e) =>
-                  setProfileDraft({ ...profileDraft, focusSpmb: e.target.value })
-                }
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+                onChange={(e) => setProfileDraft({ ...profileDraft, focusSpmb: e.target.value })}
+                className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2 text-[13px] text-slate-900 focus:border-teal-700 focus:outline-none"
               />
             </div>
 
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               {(
                 [
-                  { field: 'strengths', title: 'Tiga Kekuatan Utama Lembaga' },
-                  { field: 'challenges', title: 'Tiga Permasalahan / Tantangan Utama' },
-                  { field: 'priorities', title: 'Tiga Prioritas Perbaikan' },
-                  { field: 'advantagesForSpmb', title: 'Tiga Keunggulan Siap Ditampilkan (SPMB)' },
+                  { field: 'strengths', title: 'Kekuatan Utama Lembaga' },
+                  { field: 'challenges', title: 'Permasalahan / Tantangan Utama' },
+                  { field: 'priorities', title: 'Prioritas Perbaikan' },
+                  { field: 'advantagesForSpmb', title: 'Keunggulan Siap Ditampilkan (SPMB)' },
                 ] as const
               ).map(({ field, title }) => (
-                <div key={field} className="space-y-2">
-                  <div className="text-xs font-semibold text-slate-800">{title}</div>
-                  {[0, 1, 2].map((idx) => (
+                <div key={field} className="space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-slate-800">{title}</span>
+                    {profileDraft[field].length < 5 && (
+                      <button
+                        type="button"
+                        onClick={() => addListField(field)}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-teal-800 hover:text-teal-950"
+                      >
+                        <Plus className="h-3 w-3" aria-hidden="true" />
+                        <span>Tambah poin</span>
+                      </button>
+                    )}
+                  </div>
+                  {profileDraft[field].map((item, idx) => (
                     <div key={idx} className="flex items-center gap-2">
                       <span className="font-mono text-xs text-slate-400 tabular-nums">
                         {idx + 1}.
                       </span>
                       <input
                         type="text"
-                        value={profileDraft[field][idx] ?? ''}
+                        value={item}
                         onChange={(e) => updateListField(field, idx, e.target.value)}
                         placeholder={`Poin ${idx + 1}...`}
-                        className="w-full rounded-md border border-slate-300 px-3 py-1.5 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+                        className="w-full rounded-md border border-slate-300 px-3 py-2 text-[13px] text-slate-900 focus:border-teal-700 focus:outline-none"
                       />
+                      {profileDraft[field].length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => removeListField(field, idx)}
+                          aria-label={`Hapus poin ${idx + 1}`}
+                          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded text-slate-400 hover:bg-slate-100 hover:text-red-700"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -413,7 +575,7 @@ export function InstitutionDetailView({
           <div className="grid grid-cols-1 divide-y divide-slate-200/80 lg:grid-cols-2 lg:divide-x lg:divide-y-0">
             <div className="space-y-5 p-6">
               <div>
-                <div className="text-xs font-semibold text-slate-700">Tiga Kekuatan Utama</div>
+                <div className="text-xs font-semibold text-slate-700">Kekuatan Utama</div>
                 <ol className="mt-2 list-decimal space-y-2 pl-4 text-[13px] leading-relaxed text-slate-700">
                   {info.strengths.map((item, idx) => (
                     <li key={idx}>{item}</li>
@@ -422,7 +584,7 @@ export function InstitutionDetailView({
               </div>
               <div className="border-t border-slate-100 pt-4">
                 <div className="text-xs font-semibold text-teal-800">
-                  Tiga Keunggulan untuk SPMB TA 2027/2028
+                  Keunggulan untuk SPMB TA 2027/2028
                 </div>
                 <ol className="mt-2 list-decimal space-y-2 pl-4 text-[13px] leading-relaxed text-slate-700">
                   {info.advantagesForSpmb.map((item, idx) => (
@@ -435,7 +597,7 @@ export function InstitutionDetailView({
             <div className="space-y-5 p-6">
               <div>
                 <div className="text-xs font-semibold text-slate-700">
-                  Tiga Permasalahan atau Tantangan
+                  Permasalahan atau Tantangan
                 </div>
                 <ol className="mt-2 list-decimal space-y-2 pl-4 text-[13px] leading-relaxed text-slate-700">
                   {info.challenges.map((item, idx) => (
@@ -444,7 +606,7 @@ export function InstitutionDetailView({
                 </ol>
               </div>
               <div className="border-t border-slate-100 pt-4">
-                <div className="text-xs font-semibold text-slate-700">Tiga Prioritas Perbaikan</div>
+                <div className="text-xs font-semibold text-slate-700">Prioritas Perbaikan</div>
                 <ol className="mt-2 list-decimal space-y-2 pl-4 text-[13px] leading-relaxed text-slate-700">
                   {info.priorities.map((item, idx) => (
                     <li key={idx}>{item}</li>
@@ -470,7 +632,7 @@ export function InstitutionDetailView({
           {canEditInstitution && (
             <button
               type="button"
-              onClick={() => setShowActionForm((prev) => !prev)}
+              onClick={openNewActionForm}
               className="inline-flex items-center gap-1.5 rounded-md bg-teal-800 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-teal-900 whitespace-nowrap shrink-0"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -484,13 +646,16 @@ export function InstitutionDetailView({
             onSubmit={handleActionSubmit}
             className="border-b border-slate-200 bg-slate-50/70 px-6 py-4"
           >
+            <div className="mb-3 text-xs font-semibold text-slate-700">
+              {editingActionId ? 'Edit Rencana Aksi' : 'Tambah Rencana Aksi Baru'}
+            </div>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <input
                 type="text"
                 required
                 placeholder="Nama program / kegiatan..."
-                value={newAction.program}
-                onChange={(e) => setNewAction({ ...newAction, program: e.target.value })}
+                value={actionDraft.program}
+                onChange={(e) => setActionDraft({ ...actionDraft, program: e.target.value })}
                 className="rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-teal-700 focus:outline-none"
               />
               <div className="grid grid-cols-2 gap-3">
@@ -498,37 +663,42 @@ export function InstitutionDetailView({
                   type="text"
                   required
                   placeholder="PIC (Penanggung jawab)..."
-                  value={newAction.pic}
-                  onChange={(e) => setNewAction({ ...newAction, pic: e.target.value })}
+                  value={actionDraft.pic}
+                  onChange={(e) => setActionDraft({ ...actionDraft, pic: e.target.value })}
                   className="rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-teal-700 focus:outline-none"
                 />
                 <input
                   type="text"
                   placeholder="Tenggat (cth: 18 Des 2026)..."
-                  value={newAction.deadline}
-                  onChange={(e) => setNewAction({ ...newAction, deadline: e.target.value })}
+                  value={actionDraft.deadline}
+                  onChange={(e) => setActionDraft({ ...actionDraft, deadline: e.target.value })}
                   className="rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-teal-700 focus:outline-none"
                 />
               </div>
               <input
                 type="text"
                 placeholder="Langkah nyata yang dilakukan..."
-                value={newAction.steps}
-                onChange={(e) => setNewAction({ ...newAction, steps: e.target.value })}
+                value={actionDraft.steps}
+                onChange={(e) => setActionDraft({ ...actionDraft, steps: e.target.value })}
                 className="rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-teal-700 focus:outline-none"
               />
               <input
                 type="text"
                 placeholder="Indikator / bukti penyelesaian..."
-                value={newAction.evidenceTarget}
-                onChange={(e) => setNewAction({ ...newAction, evidenceTarget: e.target.value })}
+                value={actionDraft.evidenceTarget}
+                onChange={(e) =>
+                  setActionDraft({ ...actionDraft, evidenceTarget: e.target.value })
+                }
                 className="rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-teal-700 focus:outline-none"
               />
             </div>
             <div className="mt-3 flex justify-end gap-2">
               <button
                 type="button"
-                onClick={() => setShowActionForm(false)}
+                onClick={() => {
+                  setShowActionForm(false);
+                  setEditingActionId(null);
+                }}
                 className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
               >
                 Batal
@@ -537,7 +707,7 @@ export function InstitutionDetailView({
                 type="submit"
                 className="rounded-md bg-teal-800 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-900"
               >
-                Simpan Rencana
+                {editingActionId ? 'Perbarui Rencana' : 'Simpan Rencana'}
               </button>
             </div>
           </form>
@@ -548,11 +718,11 @@ export function InstitutionDetailView({
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-semibold text-slate-600">
                 <th className="w-[24%] px-5 py-3.5">Program / Kegiatan</th>
-                <th className="w-[28%] px-5 py-3.5">Langkah Nyata</th>
+                <th className="w-[27%] px-5 py-3.5">Langkah Nyata</th>
                 <th className="w-[14%] px-5 py-3.5">PIC</th>
                 <th className="w-[11%] px-5 py-3.5">Tenggat</th>
-                <th className="w-[15%] px-5 py-3.5">Status</th>
-                <th className="w-[8%] px-5 py-3.5 text-right">Aksi</th>
+                <th className="w-[14%] px-5 py-3.5">Status</th>
+                <th className="w-[10%] px-5 py-3.5 text-right">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200/80 text-[13px]">
@@ -596,14 +766,24 @@ export function InstitutionDetailView({
                     </td>
                     <td className="px-5 py-4 text-right">
                       {canEditInstitution && (
-                        <button
-                          type="button"
-                          onClick={() => onDeleteActionPlan(plan.id)}
-                          aria-label={`Hapus rencana ${plan.program}`}
-                          className="inline-flex h-7 w-7 items-center justify-center rounded text-slate-400 transition-colors hover:bg-red-50 hover:text-red-700"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
+                        <div className="inline-flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => openEditActionForm(plan)}
+                            aria-label={`Edit rencana ${plan.program}`}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-800"
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onDeleteActionPlan(plan.id)}
+                            aria-label={`Hapus rencana ${plan.program}`}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded text-slate-400 transition-colors hover:bg-red-50 hover:text-red-700"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
                       )}
                     </td>
                   </tr>
@@ -619,7 +799,7 @@ export function InstitutionDetailView({
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 px-6 py-4">
           <div>
             <h2 className="font-display text-base font-semibold text-slate-900">
-              Kendala & Kebutuhan Dukungan Yayasan
+              Kendala & Kebutuhan Dukungan Yayasan ({instSupports.length})
             </h2>
             <p className="mt-0.5 text-xs text-slate-500">
               Eskalasi kendala lembaga yang memerlukan keputusan atau fasilitasi Yayasan
@@ -628,7 +808,7 @@ export function InstitutionDetailView({
           {canEditInstitution && (
             <button
               type="button"
-              onClick={() => setShowSupportForm((prev) => !prev)}
+              onClick={openNewSupportForm}
               className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -642,28 +822,31 @@ export function InstitutionDetailView({
             onSubmit={handleSupportSubmit}
             className="border-b border-slate-200 bg-slate-50/70 px-6 py-4"
           >
+            <div className="mb-3 text-xs font-semibold text-slate-700">
+              {editingSupportId ? 'Edit Catatan Kendala & Dukungan' : 'Catat Kendala & Dukungan Baru'}
+            </div>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <input
                 type="text"
                 required
                 placeholder="Permasalahan / kendala..."
-                value={newSupport.issue}
-                onChange={(e) => setNewSupport({ ...newSupport, issue: e.target.value })}
+                value={supportDraft.issue}
+                onChange={(e) => setSupportDraft({ ...supportDraft, issue: e.target.value })}
                 className="rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-teal-700 focus:outline-none"
               />
               <input
                 type="text"
                 placeholder="Dampak terhadap layanan / pembelajaran..."
-                value={newSupport.impact}
-                onChange={(e) => setNewSupport({ ...newSupport, impact: e.target.value })}
+                value={supportDraft.impact}
+                onChange={(e) => setSupportDraft({ ...supportDraft, impact: e.target.value })}
                 className="rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-teal-700 focus:outline-none"
               />
               <input
                 type="text"
                 placeholder="Solusi yang diusulkan lembaga..."
-                value={newSupport.proposedSolution}
+                value={supportDraft.proposedSolution}
                 onChange={(e) =>
-                  setNewSupport({ ...newSupport, proposedSolution: e.target.value })
+                  setSupportDraft({ ...supportDraft, proposedSolution: e.target.value })
                 }
                 className="rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-teal-700 focus:outline-none"
               />
@@ -671,9 +854,9 @@ export function InstitutionDetailView({
                 type="text"
                 required
                 placeholder="Dukungan yayasan yang diharapkan..."
-                value={newSupport.foundationSupport}
+                value={supportDraft.foundationSupport}
                 onChange={(e) =>
-                  setNewSupport({ ...newSupport, foundationSupport: e.target.value })
+                  setSupportDraft({ ...supportDraft, foundationSupport: e.target.value })
                 }
                 className="rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-teal-700 focus:outline-none"
               />
@@ -681,7 +864,10 @@ export function InstitutionDetailView({
             <div className="mt-3 flex justify-end gap-2">
               <button
                 type="button"
-                onClick={() => setShowSupportForm(false)}
+                onClick={() => {
+                  setShowSupportForm(false);
+                  setEditingSupportId(null);
+                }}
                 className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
               >
                 Batal
@@ -690,7 +876,7 @@ export function InstitutionDetailView({
                 type="submit"
                 className="rounded-md bg-teal-800 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-900"
               >
-                Simpan Dukungan
+                {editingSupportId ? 'Perbarui Dukungan' : 'Simpan Dukungan'}
               </button>
             </div>
           </form>
@@ -720,28 +906,170 @@ export function InstitutionDetailView({
                     <span className="font-medium">Dukungan yayasan:</span> {item.foundationSupport}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  disabled={!canResolveSupport}
-                  onClick={() => onToggleSupportResolved(item.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 disabled:cursor-not-allowed disabled:opacity-75 ${
-                    item.resolved
-                      ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
-                  }`}
-                >
-                  {item.resolved ? (
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    disabled={!canResolveSupport}
+                    onClick={() => onToggleSupportResolved(item.id)}
+                    className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 disabled:cursor-not-allowed disabled:opacity-75 ${
+                      item.resolved
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                        : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    {item.resolved ? (
+                      <>
+                        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Sudah Ditindaklanjuti</span>
+                      </>
+                    ) : (
+                      <>
+                        <Circle className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                        <span>{canResolveSupport ? 'Tandai Selesai' : 'Menunggu Tindak Lanjut'}</span>
+                      </>
+                    )}
+                  </button>
+
+                  {canEditInstitution && (
                     <>
-                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Sudah Ditindaklanjuti</span>
-                    </>
-                  ) : (
-                    <>
-                      <Circle className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                      <span>{canResolveSupport ? 'Tandai Selesai' : 'Menunggu Tindak Lanjut'}</span>
+                      <button
+                        type="button"
+                        onClick={() => openEditSupportForm(item)}
+                        aria-label={`Edit kendala ${item.issue}`}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-800"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDeleteSupportRequest(item.id)}
+                        aria-label={`Hapus kendala ${item.issue}`}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded text-slate-400 transition-colors hover:bg-red-50 hover:text-red-700"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
                     </>
                   )}
-                </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      </section>
+
+      {/* Bagian Tambahan: Catatan & Lampiran Khusus Laporan Lembaga */}
+      <section className="overflow-hidden rounded-lg border border-slate-200/90 bg-white">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 px-6 py-4">
+          <div>
+            <h2 className="font-display text-base font-semibold text-slate-900">
+              Catatan & Lampiran Tambahan Laporan ({instNotes.length})
+            </h2>
+            <p className="mt-0.5 text-xs text-slate-500">
+              Tambahan khusus dari laporan {info.shortName} di luar 8 indikator (program khusus,
+              sarpras, atau catatan penting lainnya)
+            </p>
+          </div>
+          {canEditInstitution && (
+            <button
+              type="button"
+              onClick={openNewNoteForm}
+              className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Tambah Catatan / Lampiran</span>
+            </button>
+          )}
+        </div>
+
+        {showNoteForm && (
+          <form
+            onSubmit={handleNoteSubmit}
+            className="space-y-3 border-b border-slate-200 bg-slate-50/70 px-6 py-4"
+          >
+            <div className="text-xs font-semibold text-slate-700">
+              {editingNoteId ? 'Edit Catatan Tambahan' : 'Tambah Catatan / Lampiran Baru'}
+            </div>
+            <input
+              type="text"
+              required
+              placeholder="Judul bagian tambahan (cth: Usulan Pengadaan Sarpras / Catatan Khusus Siswa)..."
+              value={noteDraft.title}
+              onChange={(e) => setNoteDraft({ ...noteDraft, title: e.target.value })}
+              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-teal-700 focus:outline-none"
+            />
+            <textarea
+              rows={3}
+              required
+              placeholder="Uraian lengkap tambahan laporan dari lembaga..."
+              value={noteDraft.content}
+              onChange={(e) => setNoteDraft({ ...noteDraft, content: e.target.value })}
+              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-teal-700 focus:outline-none"
+            />
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowNoteForm(false);
+                  setEditingNoteId(null);
+                }}
+                className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                className="rounded-md bg-teal-800 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-900"
+              >
+                {editingNoteId ? 'Perbarui Catatan' : 'Simpan Catatan'}
+              </button>
+            </div>
+          </form>
+        )}
+
+        <div className="divide-y divide-slate-200/80">
+          {instNotes.length === 0 ? (
+            <div className="px-6 py-10 text-center text-[13px] text-slate-500">
+              Belum ada catatan atau lampiran tambahan untuk {info.shortName}. Jika ada poin ekstra
+              dalam laporan lembaga, Anda dapat menambahkannya di sini.
+            </div>
+          ) : (
+            instNotes.map((note) => (
+              <div
+                key={note.id}
+                className="flex flex-col justify-between gap-4 px-6 py-5 sm:flex-row sm:items-start"
+              >
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[13.5px] font-semibold text-slate-900">{note.title}</span>
+                    <span className="font-mono text-[11px] text-slate-400 tabular-nums">
+                      · {note.updatedAt}
+                    </span>
+                  </div>
+                  <p className="whitespace-pre-line text-[13px] leading-relaxed text-slate-700">
+                    {note.content}
+                  </p>
+                </div>
+
+                {canEditInstitution && (
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => openEditNoteForm(note)}
+                      aria-label={`Edit catatan ${note.title}`}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-800"
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onDeleteAdditionalNote(note.id)}
+                      aria-label={`Hapus catatan ${note.title}`}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded text-slate-400 transition-colors hover:bg-red-50 hover:text-red-700"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                )}
               </div>
             ))
           )}

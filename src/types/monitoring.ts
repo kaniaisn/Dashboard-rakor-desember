@@ -68,6 +68,14 @@ export interface SupportRequestItem {
   resolved: boolean;
 }
 
+export interface AdditionalNoteItem {
+  id: string;
+  institutionId: InstitutionId;
+  title: string;
+  content: string;
+  updatedAt: string;
+}
+
 export interface MonitoringStage {
   id: string;
   stepNumber: number;
@@ -87,6 +95,7 @@ export interface MonitoringState {
   institutions: Record<InstitutionId, InstitutionInfo>;
   actionPlans: ActionPlanItem[];
   supportRequests: SupportRequestItem[];
+  additionalNotes: AdditionalNoteItem[];
   stages: MonitoringStage[];
   weeklyUpdates: {
     id: string;
@@ -106,5 +115,6 @@ export interface InstitutionSubmissionPayload {
   cells: CellRecord[];
   actionPlans: ActionPlanItem[];
   supportRequests: SupportRequestItem[];
+  additionalNotes?: AdditionalNoteItem[];
   weeklyUpdates: MonitoringState['weeklyUpdates'];
 }

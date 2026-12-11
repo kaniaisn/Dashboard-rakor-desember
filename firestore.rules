@@ -170,13 +170,14 @@ service cloud.firestore {
         ]) &&
         data.keys().hasOnly([
           'institutionId', 'actionPlans', 'supportRequests',
-          'weeklyUpdates', 'updatedBy', 'updatedAt'
+          'weeklyUpdates', 'additionalNotes', 'updatedBy', 'updatedAt'
         ]) &&
         data.institutionId == institutionId &&
         data.institutionId in ['TKQ', 'SDIT', 'MDTU'] &&
         isMapArrayBounded(data.actionPlans, 30) &&
         isMapArrayBounded(data.supportRequests, 20) &&
         isMapArrayBounded(data.weeklyUpdates, 30) &&
+        (!('additionalNotes' in data) || isMapArrayBounded(data.additionalNotes, 20)) &&
         data.updatedBy == request.auth.uid &&
         data.updatedAt == request.time;
     }
@@ -291,10 +292,10 @@ service cloud.firestore {
         incoming().institutionId == existing().institutionId &&
         (
           (isElevated() && incoming().diff(existing()).affectedKeys().hasOnly([
-            'actionPlans', 'supportRequests', 'weeklyUpdates', 'updatedBy', 'updatedAt'
+            'actionPlans', 'supportRequests', 'weeklyUpdates', 'additionalNotes', 'updatedBy', 'updatedAt'
           ])) ||
           (isInstitutionMember(institutionId) && incoming().diff(existing()).affectedKeys().hasOnly([
-            'actionPlans', 'supportRequests', 'weeklyUpdates', 'updatedBy', 'updatedAt'
+            'actionPlans', 'supportRequests', 'weeklyUpdates', 'additionalNotes', 'updatedBy', 'updatedAt'
           ]))
         );
       allow delete: if false;

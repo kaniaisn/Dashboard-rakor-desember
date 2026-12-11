@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Download, FileDown, Printer } from 'lucide-react';
 import {
   ActionPlanItem,
+  AdditionalNoteItem,
   CellRecord,
   InstitutionId,
   InstitutionInfo,
@@ -16,6 +17,7 @@ interface ReportViewProps {
   cells: Record<string, CellRecord>;
   actionPlans: ActionPlanItem[];
   supportRequests: SupportRequestItem[];
+  additionalNotes: AdditionalNoteItem[];
   onExportCsv: () => void;
   onExportInstitutionJson: (id: InstitutionId) => void;
 }
@@ -28,6 +30,7 @@ export function ReportView({
   cells,
   actionPlans,
   supportRequests,
+  additionalNotes,
   onExportCsv,
   onExportInstitutionJson,
 }: ReportViewProps) {
@@ -40,6 +43,7 @@ export function ReportView({
   const inst = institutions[selectedId];
   const instActions = actionPlans.filter((a) => a.institutionId === selectedId);
   const instSupports = supportRequests.filter((s) => s.institutionId === selectedId);
+  const instNotes = additionalNotes.filter((n) => n.institutionId === selectedId);
 
   const mapStatusLabel = (status: CellRecord['status']) => {
     if (status === 'hijau') return 'Selesai';
@@ -203,7 +207,7 @@ export function ReportView({
           </h3>
           <div className="mt-3 grid grid-cols-1 gap-4 text-xs md:grid-cols-3">
             <div className="rounded border border-slate-200 p-3">
-              <div className="font-semibold text-slate-900">1. Tiga Kekuatan Utama</div>
+              <div className="font-semibold text-slate-900">1. Kekuatan Utama</div>
               <ol className="mt-2 list-decimal space-y-1 pl-4 text-slate-700">
                 {inst.strengths.map((s, i) => (
                   <li key={i}>{s}</li>
@@ -211,7 +215,7 @@ export function ReportView({
               </ol>
             </div>
             <div className="rounded border border-slate-200 p-3">
-              <div className="font-semibold text-slate-900">2. Tiga Tantangan Utama</div>
+              <div className="font-semibold text-slate-900">2. Tantangan Utama</div>
               <ol className="mt-2 list-decimal space-y-1 pl-4 text-slate-700">
                 {inst.challenges.map((s, i) => (
                   <li key={i}>{s}</li>
@@ -219,7 +223,7 @@ export function ReportView({
               </ol>
             </div>
             <div className="rounded border border-slate-200 p-3">
-              <div className="font-semibold text-slate-900">3. Tiga Prioritas Perbaikan</div>
+              <div className="font-semibold text-slate-900">3. Prioritas Perbaikan</div>
               <ol className="mt-2 list-decimal space-y-1 pl-4 text-slate-700">
                 {inst.priorities.map((s, i) => (
                   <li key={i}>{s}</li>
@@ -239,7 +243,7 @@ export function ReportView({
               Fokus Strategis: {inst.focusSpmb}
             </p>
             <div className="mt-2 font-semibold text-slate-900">
-              Tiga Keunggulan yang Siap Ditampilkan dalam SPMB:
+              Keunggulan yang Siap Ditampilkan dalam SPMB:
             </div>
             <ol className="mt-1 list-decimal space-y-1 pl-5">
               {inst.advantagesForSpmb.map((adv, idx) => (
@@ -341,6 +345,27 @@ export function ReportView({
             </table>
           </div>
         </section>
+
+        {/* Bagian Tambahan (Jika Ada) */}
+        {instNotes.length > 0 && (
+          <section className="mt-7">
+            <h3 className="font-display text-sm font-bold text-slate-900">
+              CATATAN & LAMPIRAN TAMBAHAN LEMBAGA
+            </h3>
+            <div className="mt-3 space-y-3 text-xs">
+              {instNotes.map((note, idx) => (
+                <div key={note.id} className="rounded border border-slate-200 p-3">
+                  <div className="font-semibold text-slate-900">
+                    {idx + 1}. {note.title}
+                  </div>
+                  <p className="mt-1 whitespace-pre-line leading-relaxed text-slate-700">
+                    {note.content}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Bagian VI */}
         <section className="mt-7 border-t border-slate-200 pt-5 text-xs leading-relaxed text-slate-700">

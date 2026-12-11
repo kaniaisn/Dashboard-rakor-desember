@@ -123,13 +123,14 @@
     },
     "InstitutionLog": {
       "title": "InstitutionLog",
-      "description": "Bounded lists of action plans, foundation support requests, and weekly updates for an institution.",
+      "description": "Bounded lists of action plans, foundation support requests, weekly updates, and optional additional report notes for an institution.",
       "type": "object",
       "properties": {
         "institutionId": { "type": "string", "enum": ["TKQ", "SDIT", "MDTU"] },
         "actionPlans": { "type": "array", "description": "Bounded up to 30 action plans." },
         "supportRequests": { "type": "array", "description": "Bounded up to 20 support requests." },
         "weeklyUpdates": { "type": "array", "description": "Bounded up to 30 weekly updates." },
+        "additionalNotes": { "type": "array", "description": "Optional bounded list of up to 20 additional report notes or custom sections." },
         "updatedBy": { "type": "string", "maxLength": 128 },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
