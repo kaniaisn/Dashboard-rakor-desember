@@ -150,6 +150,43 @@ export function GuidelinesView() {
         </section>
       </div>
 
+      {/* 6 Agenda Arahan Ketua Yayasan (RAKOR 5 Desember 2026) */}
+      <section className="rounded-lg border border-slate-200/90 bg-white p-6">
+        <h2 className="font-display text-base font-semibold text-slate-900">
+          6 Pokok Arahan Ketua Yayasan untuk Rapat Bulanan Lembaga
+        </h2>
+        <p className="mt-1 text-xs text-slate-500">
+          Fokus pembahasan yang wajib dievaluasi bersama seluruh guru dan pegawai (tidak sekadar
+          banyaknya rencana, tetapi kesungguhan menghasilkan perubahan nyata)
+        </p>
+        <ol className="mt-4 grid grid-cols-1 gap-x-8 gap-y-2.5 list-decimal pl-5 text-[13px] leading-relaxed text-slate-700 md:grid-cols-2">
+          <li>
+            Mengevaluasi seluruh keputusan dan tindak lanjut RAKOR November (selesai, masih
+            berjalan, maupun belum dilaksanakan).
+          </li>
+          <li>
+            Mengevaluasi kedisiplinan, kehadiran, pelaksanaan tupoksi, dan tanggung jawab setiap
+            pegawai.
+          </li>
+          <li>
+            Memastikan ketertiban administrasi, pengajuan dana, SPJ, serta pembayaran administrasi
+            peserta didik.
+          </li>
+          <li>
+            Mengevaluasi mutu pembelajaran, perkembangan peserta didik, pelayanan orang tua,
+            kebersihan, dan keamanan lingkungan.
+          </li>
+          <li>
+            Mengidentifikasi keunggulan dan kekurangan lembaga yang perlu diperbaiki untuk persiapan
+            SPMB TA 2027/2028.
+          </li>
+          <li>
+            Menyusun rencana aksi nyata lengkap dengan penanggung jawab (PIC), target hasil, dan
+            tenggat waktu.
+          </li>
+        </ol>
+      </section>
+
       {/* 8 Program Bersama Tiga Lembaga */}
       <section className="overflow-hidden rounded-lg border border-slate-200/90 bg-white">
         <div className="border-b border-slate-200/80 px-6 py-4">

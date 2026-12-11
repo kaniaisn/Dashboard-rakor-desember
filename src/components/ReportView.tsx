@@ -132,7 +132,10 @@ export function ReportView({
           </div>
           <div className="flex gap-2">
             <dt className="w-32 shrink-0 font-semibold text-slate-600">Tanggal RAKOR</dt>
-            <dd className="text-slate-900">: 5 Desember 2026</dd>
+            <dd className="text-slate-900">
+              :{' '}
+              {inst.rakorAttendance.match(/\(RAKOR\s+([^)]+)\)/i)?.[1] ?? '5 Desember 2026'}
+            </dd>
           </div>
           <div className="flex gap-2">
             <dt className="w-32 shrink-0 font-semibold text-slate-600">Kepala Lembaga</dt>
@@ -140,7 +143,11 @@ export function ReportView({
           </div>
           <div className="flex gap-2">
             <dt className="w-32 shrink-0 font-semibold text-slate-600">Peserta Hadir</dt>
-            <dd className="text-slate-900">: {inst.rakorAttendance}</dd>
+            <dd className="text-slate-900">
+              :{' '}
+              {inst.rakorAttendance.replace(/\s*\(RAKOR\s+[^)]+\)/i, '').trim() ||
+                inst.rakorAttendance}
+            </dd>
           </div>
         </dl>
 
@@ -391,10 +398,10 @@ export function ReportView({
             </div>
             <div>
               <p className="text-slate-600">Pelapor,</p>
-              <p className="font-semibold text-slate-900">{inst.headName}</p>
+              <p className="font-semibold text-slate-900">Kepala Lembaga {inst.shortName}</p>
               <div className="h-14" />
               <p className="font-semibold underline text-slate-900">
-                ___________________________
+                {inst.headName.startsWith('Kepala ') ? '___________________________' : inst.headName}
               </p>
             </div>
           </div>

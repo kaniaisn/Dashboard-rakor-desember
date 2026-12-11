@@ -766,17 +766,53 @@ export const INITIAL_MONITORING_STATE: MonitoringState = {
     {
       id: 'an-tkq-1',
       institutionId: 'TKQ',
-      title: 'Bagian I No. 9: Tindak Lanjut Kebutuhan Fasilitas (Belum Dilaksanakan)',
+      title: 'Bagian I Asli TKQ: Evaluasi Lengkap 9 Tugas RAKOR November',
       content:
-        'Pada tabel Evaluasi Tindak Lanjut RAKOR November poin 9, "Tindak lanjut kebutuhan fasilitas" berstatus Belum Dilaksanakan dengan keterangan "Masih banyak fasilitas yang rusak". Perlu pendataan daftar kerusakan sarana/fasilitas kelas dan penjadwalan perbaikan atau pengajuan dukungan sarana ke Yayasan.',
+        '1. Sosialisasi dan pelaksanaan tupoksi — Sudah (Sudah grup)\n' +
+        '2. Pemetaan SDM dan pembagian tugas — Selesai (Sudah ada koordinator)\n' +
+        '3. Kedisiplinan dan kehadiran pegawai — Selesai (Finger print)\n' +
+        '4. Ketertiban SPJ dan pengajuan dana — Selesai (Di Bendahara)\n' +
+        '5. Dokumentasi kegiatan — Selesai (Di WA Grup)\n' +
+        '6. Poster jadwal pembelajaran mingguan — Selesai (Di WA Grup)\n' +
+        '7. Pemeriksaan administrasi pembayaran murid — Proses (Di Bendahara)\n' +
+        '8. Perbaikan mutu pembelajaran — Proses (Evaluasi Mingguan)\n' +
+        '9. Tindak lanjut kebutuhan fasilitas — Belum Dilaksanakan (Masih banyak fasilitas yang rusak)',
       updatedAt: '09 Des 2026',
     },
     {
       id: 'an-tkq-2',
       institutionId: 'TKQ',
-      title: 'Bagian III: Ringkasan 7 Aspek SPMB & Daftar Bukti Keunggulan',
+      title: 'Bagian III Asli TKQ: Evaluasi 7 Aspek Persiapan SPMB TA 2027/2028',
       content:
-        "Aspek yang sudah baik: (1) Mutu pembelajaran Ummi & calistung, (2) Kedisiplinan guru dan pegawai, (3) Kebersihan & keamanan lingkungan, (4) Pelayanan & komunikasi orang tua, (5) Program unggulan Tahfidz, Market Day, dan pembiasaan akhlak Qur'ani. Aspek yang masih berproses/belum: (6) Dokumentasi & portofolio murid belum tertata menyeluruh per kelas, (7) Brosur, banner, biaya pendaftaran, dan informasi SPMB belum dibuat (sudah banyak yang menanyakan biaya pendaftaran).\nBukti tersedia: Dokumentasi foto/video Ummi, Tahfidz, Market Day; hasil karya anak, portofolio, laporan perkembangan santri, & testimoni positif wali santri.\nBukti yang masih harus disiapkan: Video profil & testimoni wali santri kemasan menarik; map portofolio murid rapi per kelas; serta brosur & materi promosi terbaru.",
+        '1. Mutu pembelajaran\n   • Kondisi Saat Ini: Pembelajaran Ummi dan calistung berjalan baik, guru aktif menggunakan media pembelajaran yang kreatif\n   • Tindak Lanjut: Mempertahankan metode Ummi, menambah variasi media, dan melakukan supervisi rutin\n' +
+        '2. Kedisiplinan guru dan pegawai\n   • Kondisi Saat Ini: Guru hadir tepat waktu dan melaksanakan tugas sesuai jadwal\n   • Tindak Lanjut: Mempertahankan budaya disiplin melalui absensi, briefing pagi, dan evaluasi bulanan\n' +
+        '3. Kebersihan dan keamanan lingkungan\n   • Kondisi Saat Ini: Lingkungan sekolah bersih, rapi, dan aman untuk anak\n   • Tindak Lanjut: Meningkatkan jadwal piket kebersihan dan pengecekan keamanan sarana secara berkala\n' +
+        '4. Pelayanan dan komunikasi orang tua\n   • Kondisi Saat Ini: Komunikasi dengan orang tua berjalan baik melalui grup wali santri dan pertemuan rutin\n   • Tindak Lanjut: Meningkatkan layanan informasi SPMB dan membuat grup khusus calon wali santri baru\n' +
+        "5. Program unggulan lembaga\n   • Kondisi Saat Ini: Program unggulan seperti Tahfidz, Market Day, dan pembiasaan akhlak Qur'ani berjalan dan diminati orang tua\n   • Tindak Lanjut: Menjadikan program unggulan sebagai daya tarik utama promosi SPMB melalui dokumentasi dan testimoni\n" +
+        '6. Dokumentasi dan portofolio murid\n   • Kondisi Saat Ini: Dokumentasi kegiatan dan hasil karya anak sudah dikumpulkan, namun belum tertata secara menyeluruh\n   • Tindak Lanjut: Menata portofolio murid per kelas secara sistematis sebagai bahan promosi dan evaluasi\n' +
+        '7. Informasi dan materi promosi\n   • Kondisi Saat Ini: Brosur, banner, biaya pendaftaran, dan informasi SPMB belum dibuat.\n   • Tindak Lanjut: Segera membuat karena sudah banyak yang menanyakan biaya Pendaftaran.',
+      updatedAt: '09 Des 2026',
+    },
+    {
+      id: 'an-tkq-3',
+      institutionId: 'TKQ',
+      title: 'Bagian III Asli TKQ: Bukti Keunggulan Tersedia & yang Masih Harus Disiapkan',
+      content:
+        'Bukti Keunggulan yang Sudah Tersedia:\n' +
+        '1. Dokumentasi kegiatan pembelajaran Ummi, Tahfidz, dan Market Day berupa foto dan video yang sudah tersimpan dan dapat ditampilkan sebagai bukti kegiatan lembaga.\n' +
+        '2. Hasil karya anak, portofolio, dan laporan perkembangan santri, serta testimoni positif dari wali santri tentang perkembangan mengaji dan akhlak anak.\n\n' +
+        'Bukti yang Masih Harus Disiapkan:\n' +
+        '1. Video profil lembaga dan testimoni wali santri yang dikemas secara menarik untuk bahan promosi SPMB TA 2027/2028.\n' +
+        '2. Portofolio murid yang tertata rapi per kelas, serta brosur dan materi promosi terbaru yang menampilkan keunggulan dan program unggulan lembaga.',
+      updatedAt: '09 Des 2026',
+    },
+    {
+      id: 'an-tkq-4',
+      institutionId: 'TKQ',
+      title: 'Catatan Mendesak dari Laporan TKQ (Fasilitas & Biaya Pendaftaran)',
+      content:
+        '• Kebutuhan Fasilitas (Bagian I No. 9): Berstatus Belum Dilaksanakan dengan catatan masih banyak fasilitas yang rusak — perlu pendataan kerusakan dan jadwal perbaikan/pengajuan sarana.\n' +
+        '• Layanan Calon Wali Santri Baru (Bagian III No. 4 & 7): Sudah banyak masyarakat menanyakan biaya pendaftaran; diperlukan penetapan rincian biaya SPMB, brosur/banner, dan grup khusus calon wali santri baru.',
       updatedAt: '09 Des 2026',
     },
   ],

@@ -156,16 +156,75 @@ export default function App() {
       void syncSingleInstitutionToFirestore('TKQ', INITIAL_MONITORING_STATE, user.uid)
         .then((updated) => {
           if (updated) {
+            try {
+              localStorage.setItem('yalesen_tkq_des2026_notes_v2', '1');
+            } catch {
+              // ignore storage errors
+            }
             setImportNotice({
               type: 'success',
-              text: "Laporan resmi TKQ Rumah Qur'an Temi (09 Des 2026) berhasil disinkronkan ke Firebase tanpa mengubah data SDIT & MDTU.",
+              text: "Laporan resmi TKQ Rumah Qur'an Temi (09 Des 2026) beserta seluruh lampiran tambahan berhasil disinkronkan ke Firebase.",
             });
             setTimeout(() => setImportNotice(null), 6000);
           }
         })
         .catch(() => {});
+      return;
     }
-  }, [user, member, cloudReady, state.institutions.TKQ?.headName]);
+
+    const hasFullTkqNotes = state.additionalNotes.some((n) => n.id === 'an-tkq-4');
+    let alreadyBackfilled = false;
+    try {
+      alreadyBackfilled = localStorage.getItem('yalesen_tkq_des2026_notes_v2') === '1';
+    } catch {
+      alreadyBackfilled = false;
+    }
+
+    if (!hasFullTkqNotes && !alreadyBackfilled) {
+      tkqAutoSyncedRef.current = true;
+      const defaultTkqNotes = INITIAL_MONITORING_STATE.additionalNotes.filter(
+        (n) => n.institutionId === 'TKQ'
+      );
+      const customTkqNotes = state.additionalNotes.filter(
+        (n) =>
+          n.institutionId === 'TKQ' &&
+          !defaultTkqNotes.some((def) => def.id === n.id)
+      );
+      const otherInstNotes = state.additionalNotes.filter((n) => n.institutionId !== 'TKQ');
+      const mergedNotes = [...defaultTkqNotes, ...customTkqNotes, ...otherInstNotes];
+
+      void saveInstitutionLogsToFirestore(
+        'TKQ',
+        state.actionPlans,
+        state.supportRequests,
+        state.weeklyUpdates,
+        user.uid,
+        mergedNotes
+      )
+        .then(() => {
+          try {
+            localStorage.setItem('yalesen_tkq_des2026_notes_v2', '1');
+          } catch {
+            // ignore storage errors
+          }
+          setImportNotice({
+            type: 'success',
+            text: "Seluruh catatan & lampiran lengkap TKQ (Bagian I, III, & bukti SPMB) berhasil diperbarui ke Firebase.",
+          });
+          setTimeout(() => setImportNotice(null), 6000);
+        })
+        .catch(() => {});
+    }
+  }, [
+    user,
+    member,
+    cloudReady,
+    state.institutions.TKQ?.headName,
+    state.additionalNotes,
+    state.actionPlans,
+    state.supportRequests,
+    state.weeklyUpdates,
+  ]);
 
   if (syncError) {
     throw syncError;
