@@ -106,11 +106,11 @@ export function GuidelinesView() {
 
       {/* 3 Prinsip & 3 Pertanyaan Budaya Kerja */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <section className="rounded-lg border border-slate-200/90 bg-white p-6">
+        <section className="rounded-lg border border-slate-200/90 bg-white p-4 sm:p-6">
           <h2 className="font-display text-base font-semibold text-slate-900">
             Tiga Prinsip Tata Kelola Mandiri
           </h2>
-          <ol className="mt-4 list-decimal space-y-3 pl-5 text-[14px] leading-relaxed text-slate-700">
+          <ol className="mt-4 list-decimal space-y-3 pl-5 text-[14.5px] leading-relaxed text-slate-700 sm:text-[14px]">
             <li>
               <span className="font-semibold text-slate-900">Kepemimpinan Kepala Lembaga:</span>{' '}
               Kepala lembaga harus mampu memimpin rapat evaluasi tanpa menunggu kehadiran fisik
@@ -129,14 +129,14 @@ export function GuidelinesView() {
           </ol>
         </section>
 
-        <section className="rounded-lg border border-slate-200/90 bg-white p-6">
+        <section className="rounded-lg border border-slate-200/90 bg-white p-4 sm:p-6">
           <h2 className="font-display text-base font-semibold text-slate-900">
             Tiga Pertanyaan Budaya Kerja YALESEN
           </h2>
           <p className="mt-1 text-[13px] text-slate-500">
             Dari Rapat Menjadi Aksi. Dari Aksi Menjadi Hasil.
           </p>
-          <ol className="mt-4 list-decimal space-y-3 pl-5 text-[14.5px] leading-relaxed text-slate-700">
+          <ol className="mt-4 list-decimal space-y-3 pl-5 text-[15px] leading-relaxed text-slate-700 sm:text-[14.5px]">
             <li className="font-medium text-slate-900">Apa yang sudah kita kerjakan?</li>
             <li className="font-medium text-slate-900">Apa bukti hasil pekerjaan kita?</li>
             <li className="font-medium text-slate-900">Apa yang harus kita perbaiki berikutnya?</li>
@@ -151,7 +151,7 @@ export function GuidelinesView() {
       </div>
 
       {/* 6 Agenda Arahan Ketua Yayasan (RAKOR 5 Desember 2026) */}
-      <section className="rounded-lg border border-slate-200/90 bg-white p-6">
+      <section className="rounded-lg border border-slate-200/90 bg-white p-4 sm:p-6">
         <h2 className="font-display text-base font-semibold text-slate-900">
           6 Pokok Arahan Ketua Yayasan untuk Rapat Bulanan Lembaga
         </h2>
@@ -159,7 +159,7 @@ export function GuidelinesView() {
           Fokus pembahasan yang wajib dievaluasi bersama seluruh guru dan pegawai (tidak sekadar
           banyaknya rencana, tetapi kesungguhan menghasilkan perubahan nyata)
         </p>
-        <ol className="mt-4 grid grid-cols-1 gap-x-8 gap-y-3 list-decimal pl-5 text-[14px] leading-relaxed text-slate-700 md:grid-cols-2">
+        <ol className="mt-4 grid grid-cols-1 gap-x-8 gap-y-3 list-decimal pl-5 text-[14.5px] leading-relaxed text-slate-700 sm:text-[14px] md:grid-cols-2">
           <li>
             Mengevaluasi seluruh keputusan dan tindak lanjut RAKOR November (selesai, masih
             berjalan, maupun belum dilaksanakan).
@@ -189,7 +189,7 @@ export function GuidelinesView() {
 
       {/* 8 Program Bersama Tiga Lembaga */}
       <section className="overflow-hidden rounded-lg border border-slate-200/90 bg-white">
-        <div className="border-b border-slate-200/80 px-6 py-4">
+        <div className="border-b border-slate-200/80 px-4 py-4 sm:px-6">
           <h2 className="font-display text-base font-semibold text-slate-900">
             Program Bersama Tiga Lembaga (Persiapan SPMB 2027/2028)
           </h2>
@@ -199,7 +199,26 @@ export function GuidelinesView() {
           </p>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Stacked Cards */}
+        <div className="divide-y divide-slate-200/80 md:hidden">
+          {SHARED_PROGRAMS.map((item) => (
+            <div key={item.no} className="space-y-1.5 p-4 text-[14.5px]">
+              <div className="font-semibold text-slate-900">
+                <span className="mr-1.5 font-mono text-[13px] text-slate-400 tabular-nums">
+                  {item.no}.
+                </span>
+                {item.program}
+              </div>
+              <p className="leading-relaxed text-slate-700">{item.step}</p>
+              <p className="text-[13.5px] font-medium text-teal-800">
+                Hasil: {item.output}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[700px] border-collapse text-left text-[14px]">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50/70 text-[13px] font-semibold text-slate-700">
@@ -227,7 +246,7 @@ export function GuidelinesView() {
 
       {/* Matriks Tugas Khusus Berdasarkan Jabatan */}
       <section className="overflow-hidden rounded-lg border border-slate-200/90 bg-white">
-        <div className="border-b border-slate-200/80 px-6 py-4">
+        <div className="border-b border-slate-200/80 px-4 py-4 sm:px-6">
           <h2 className="font-display text-base font-semibold text-slate-900">
             Pembagian Tugas Berdasarkan Jabatan
           </h2>
@@ -239,7 +258,7 @@ export function GuidelinesView() {
           {ROLE_TASKS.map((item) => (
             <div
               key={item.role}
-              className="grid grid-cols-1 gap-2 px-6 py-4 text-[14px] leading-relaxed sm:grid-cols-12"
+              className="grid grid-cols-1 gap-1.5 px-4 py-4 text-[14.5px] leading-relaxed sm:grid-cols-12 sm:gap-2 sm:px-6 sm:text-[14px]"
             >
               <div className="font-semibold text-slate-900 sm:col-span-3">{item.role}</div>
               <div className="text-slate-700 sm:col-span-9">{item.task}</div>

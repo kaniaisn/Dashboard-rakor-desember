@@ -348,14 +348,14 @@ export function InstitutionDetailView({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 self-start">
-          <div className="inline-flex items-center gap-1 rounded-lg border border-slate-200/80 bg-white p-1">
+        <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
+          <div className="grid w-full grid-cols-3 items-center gap-1 rounded-lg border border-slate-200/80 bg-white p-1 sm:inline-flex sm:w-auto">
             {INSTITUTION_ORDER.map((id) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => onSelectInstitution(id)}
-                className={`min-h-[38px] rounded-md px-4 py-1.5 text-[13.5px] font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                className={`min-h-[44px] rounded-md px-3 py-1.5 text-[14px] font-semibold transition-colors whitespace-nowrap sm:min-h-[38px] sm:px-4 sm:text-[13.5px] ${
                   selectedInstitution === id
                     ? 'bg-slate-900 text-white'
                     : 'text-slate-700 hover:text-slate-900'
@@ -370,7 +370,7 @@ export function InstitutionDetailView({
             <button
               type="button"
               onClick={() => onExportInstitutionJson(selectedInstitution)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
+              className="inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap sm:min-h-[40px] sm:w-auto sm:shrink-0"
             >
               <FileDown className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
               <span>Berkas {info.shortName} (.json)</span>
@@ -380,7 +380,7 @@ export function InstitutionDetailView({
           <button
             type="button"
             onClick={() => onOpenReportForInstitution(selectedInstitution)}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-teal-800 px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-teal-900 whitespace-nowrap shrink-0"
+            className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-md bg-teal-800 px-4 py-2 text-[13.5px] font-medium text-white transition-colors hover:bg-teal-900 whitespace-nowrap sm:min-h-[40px] sm:w-auto sm:text-[13px] sm:shrink-0"
           >
             <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
             <span>Lihat Laporan Siap Cetak</span>
@@ -389,8 +389,8 @@ export function InstitutionDetailView({
       </div>
 
       {/* Slim Indicator Summary Link (Avoids Duplicating the 8-Row Table) */}
-      <section className="flex flex-col justify-between gap-3 rounded-lg border border-slate-200/90 bg-white px-6 py-4 sm:flex-row sm:items-center">
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13.5px] text-slate-700">
+      <section className="flex flex-col justify-between gap-3 rounded-lg border border-slate-200/90 bg-white px-4 py-4 sm:flex-row sm:items-center sm:px-6">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[13.5px] text-slate-700">
           <span className="font-semibold text-slate-900">
             Ringkasan 8 Aspek {info.shortName}:
           </span>
@@ -410,7 +410,7 @@ export function InstitutionDetailView({
         <button
           type="button"
           onClick={onOpenIndicators}
-          className="inline-flex items-center gap-1.5 self-start text-[13.5px] font-semibold text-teal-800 transition-colors hover:text-teal-950 sm:self-auto whitespace-nowrap shrink-0"
+          className="inline-flex min-h-[40px] items-center gap-1.5 self-start text-[13.5px] font-semibold text-teal-800 transition-colors hover:text-teal-950 sm:self-auto whitespace-nowrap shrink-0"
         >
           <span>Kembali ke Daftar 8 Aspek</span>
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -419,7 +419,7 @@ export function InstitutionDetailView({
 
       {/* Bagian II & III: Evaluasi Mutu & Identitas Laporan */}
       <section className="rounded-lg border border-slate-200/90 bg-white">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 px-6 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 px-4 py-4 sm:px-6">
           <div>
             <h2 className="font-display text-base font-semibold text-slate-900">
               Identitas Pelapor & Evaluasi Mutu Lembaga (Bagian II–III)
@@ -575,7 +575,7 @@ export function InstitutionDetailView({
           </form>
         ) : (
           <div className="grid grid-cols-1 divide-y divide-slate-200/80 lg:grid-cols-2 lg:divide-x lg:divide-y-0">
-            <div className="space-y-6 p-6">
+            <div className="space-y-6 p-4 sm:p-6">
               <div>
                 <div className="text-[13.5px] font-semibold text-slate-900">Kekuatan Utama</div>
                 <ol className="mt-2.5 list-decimal space-y-2.5 pl-5 text-[14.5px] leading-relaxed text-slate-700">
@@ -596,7 +596,7 @@ export function InstitutionDetailView({
               </div>
             </div>
 
-            <div className="space-y-6 p-6">
+            <div className="space-y-6 p-4 sm:p-6">
               <div>
                 <div className="text-[13.5px] font-semibold text-slate-900">
                   Permasalahan atau Tantangan
@@ -624,7 +624,7 @@ export function InstitutionDetailView({
 
       {/* Bagian IV: Matriks Rencana Aksi Tindak Lanjut */}
       <section className="overflow-hidden rounded-lg border border-slate-200/90 bg-white">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 px-6 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 px-4 py-4 sm:px-6">
           <div>
             <h2 className="font-display text-base font-semibold text-slate-900">
               Rencana Aksi Tindak Lanjut ({instActions.length})
@@ -717,7 +717,83 @@ export function InstitutionDetailView({
           </form>
         )}
 
-        <div className="overflow-x-auto">
+        {/* Mobile Stacked Cards for Action Plans */}
+        <div className="divide-y divide-slate-200/80 md:hidden">
+          {instActions.length === 0 ? (
+            <div className="px-4 py-10 text-center text-sm text-slate-500">
+              Belum ada rencana aksi tercatat untuk lembaga ini.
+            </div>
+          ) : (
+            instActions.map((plan) => (
+              <article key={plan.id} className="space-y-2.5 p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <h3 className="text-[15px] font-semibold leading-snug text-slate-900">
+                    {plan.program}
+                  </h3>
+                  {canEditInstitution && (
+                    <div className="inline-flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => openEditActionForm(plan)}
+                        aria-label={`Edit rencana ${plan.program}`}
+                        className="inline-flex h-9 w-9 items-center justify-center rounded text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDeleteActionPlan(plan.id)}
+                        aria-label={`Hapus rencana ${plan.program}`}
+                        className="inline-flex h-9 w-9 items-center justify-center rounded text-slate-500 hover:bg-red-50 hover:text-red-700"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  {canEditInstitution ? (
+                    <select
+                      aria-label={`Ubah status ${plan.program}`}
+                      value={plan.status}
+                      onChange={(e) =>
+                        onUpdateActionStatus(plan.id, e.target.value as IndicatorStatus)
+                      }
+                      className={`min-h-[40px] w-full rounded-md border border-slate-200 bg-white px-3 py-1.5 text-[13.5px] font-medium focus:border-teal-700 focus:outline-none ${STATUS_META[plan.status].badgeText}`}
+                    >
+                      <option value="hijau">Hijau · Selesai</option>
+                      <option value="kuning">Kuning · Sedang Berjalan</option>
+                      <option value="merah">Merah · Kendala</option>
+                    </select>
+                  ) : (
+                    <StatusIndicator status={plan.status} compact />
+                  )}
+                </div>
+
+                <p className="text-[14px] leading-relaxed text-slate-700">{plan.steps}</p>
+
+                <div className="space-y-1 border-t border-slate-100 pt-2.5 text-[13px] text-slate-600">
+                  <div>
+                    <span className="font-semibold text-slate-800">Penanggung Jawab:</span>{' '}
+                    {plan.pic}
+                    <span className="mx-1.5 text-slate-300" aria-hidden="true">
+                      ·
+                    </span>
+                    <span className="font-mono text-slate-700 tabular-nums">{plan.deadline}</span>
+                  </div>
+                  <div>
+                    <span className="font-semibold text-slate-800">Bukti target:</span>{' '}
+                    {plan.evidenceTarget}
+                  </div>
+                </div>
+              </article>
+            ))
+          )}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[780px] border-collapse text-left">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50/70 text-[13px] font-semibold text-slate-700">
@@ -805,7 +881,7 @@ export function InstitutionDetailView({
 
       {/* Bagian V: Kendala & Kebutuhan Dukungan Yayasan */}
       <section className="overflow-hidden rounded-lg border border-slate-200/90 bg-white">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 px-6 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 px-4 py-4 sm:px-6">
           <div>
             <h2 className="font-display text-base font-semibold text-slate-900">
               Kendala & Kebutuhan Dukungan Yayasan ({instSupports.length})
@@ -900,7 +976,7 @@ export function InstitutionDetailView({
             instSupports.map((item) => (
               <div
                 key={item.id}
-                className="flex flex-col justify-between gap-4 px-6 py-5 sm:flex-row sm:items-start"
+                className="flex flex-col justify-between gap-4 px-4 py-4 sm:flex-row sm:items-start sm:px-6 sm:py-5"
               >
                 <div className="space-y-2 text-[14.5px] leading-relaxed">
                   <div className="font-semibold text-slate-900">{item.issue}</div>
@@ -988,7 +1064,7 @@ export function InstitutionDetailView({
 
       {/* Bagian Tambahan: Catatan & Lampiran Khusus Laporan Lembaga */}
       <section className="overflow-hidden rounded-lg border border-slate-200/90 bg-white">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 px-6 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 px-4 py-4 sm:px-6">
           <div>
             <h2 className="font-display text-base font-semibold text-slate-900">
               Catatan & Lampiran Tambahan Laporan ({instNotes.length})
@@ -1065,7 +1141,7 @@ export function InstitutionDetailView({
             instNotes.map((note) => (
               <div
                 key={note.id}
-                className="flex flex-col justify-between gap-4 px-6 py-5 sm:flex-row sm:items-start"
+                className="flex flex-col justify-between gap-4 px-4 py-4 sm:flex-row sm:items-start sm:px-6 sm:py-5"
               >
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2">

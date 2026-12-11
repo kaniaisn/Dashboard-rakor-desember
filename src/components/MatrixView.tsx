@@ -183,10 +183,10 @@ export function MatrixView({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-end">
+        <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center lg:self-end">
           {/* Primary Institution Switcher */}
           <div
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200/90 bg-white p-1"
+            className="grid w-full grid-cols-3 items-center gap-1 rounded-lg border border-slate-200/90 bg-white p-1 sm:inline-flex sm:w-auto"
             role="tablist"
             aria-label="Pilih lembaga yang ingin dibaca"
           >
@@ -202,7 +202,7 @@ export function MatrixView({
                     setCompareMode(false);
                     onSelectInstitution(id);
                   }}
-                  className={`min-h-[40px] rounded-md px-4 py-2 text-[13.5px] font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                  className={`min-h-[44px] rounded-md px-3 py-2 text-[14px] font-semibold transition-colors whitespace-nowrap sm:min-h-[40px] sm:px-4 sm:text-[13.5px] ${
                     active
                       ? 'bg-slate-900 text-white'
                       : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900'
@@ -217,13 +217,13 @@ export function MatrixView({
           <button
             type="button"
             onClick={() => setCompareMode((prev) => !prev)}
-            className={`inline-flex min-h-[42px] items-center gap-2 rounded-lg border px-3.5 py-2 text-[13px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+            className={`inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border px-3.5 py-2 text-[13.5px] font-medium transition-colors whitespace-nowrap sm:min-h-[42px] sm:w-auto sm:text-[13px] ${
               compareMode
                 ? 'border-teal-700 bg-teal-50 text-teal-900'
                 : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
             }`}
           >
-            <Columns3 className="h-4 w-4" aria-hidden="true" />
+            <Columns3 className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{compareMode ? 'Lihat 1 Lembaga Saja' : 'Bandingkan 3 Lembaga'}</span>
           </button>
         </div>
@@ -232,25 +232,25 @@ export function MatrixView({
       {/* Unified Calm KPI Summary Strip */}
       <section
         aria-label="Ringkasan status indikator"
-        className="grid grid-cols-2 divide-y divide-slate-200/80 rounded-lg border border-slate-200/90 bg-white sm:grid-cols-4 sm:divide-x sm:divide-y-0"
+        className="grid grid-cols-2 overflow-hidden rounded-lg border border-slate-200/90 bg-slate-200/80 gap-px sm:grid-cols-4"
       >
-        <div className="px-5 py-4">
-          <div className="text-[13px] font-medium text-slate-600">
+        <div className="bg-white p-4 sm:px-5 sm:py-4">
+          <div className="text-[12.5px] font-medium text-slate-600 sm:text-[13px]">
             {compareMode ? 'Total Aspek Dipantau' : `Total Aspek ${activeInst.shortName}`}
           </div>
-          <div className="mt-2 flex items-baseline gap-2.5">
+          <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <span className="font-mono text-2xl font-semibold text-slate-900 tabular-nums">
               {counts.total}
             </span>
-            <span className="text-[13px] text-slate-500 tabular-nums">
+            <span className="text-[12.5px] text-slate-500 tabular-nums sm:text-[13px]">
               {compareMode ? '8 × 3 lembaga' : 'dari 8 aspek'}
             </span>
           </div>
         </div>
 
-        <div className="px-5 py-4">
-          <div className="flex items-center gap-2 text-[13px] font-medium text-slate-700">
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-600" aria-hidden="true" />
+        <div className="bg-white p-4 sm:px-5 sm:py-4">
+          <div className="flex items-center gap-2 text-[12.5px] font-medium text-slate-700 sm:text-[13px]">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-600" aria-hidden="true" />
             <span>Sudah Selesai (Hijau)</span>
           </div>
           <div className="mt-2 flex items-baseline gap-2.5">
@@ -263,9 +263,9 @@ export function MatrixView({
           </div>
         </div>
 
-        <div className="px-5 py-4">
-          <div className="flex items-center gap-2 text-[13px] font-medium text-slate-700">
-            <span className="h-2.5 w-2.5 rounded-full bg-amber-500" aria-hidden="true" />
+        <div className="bg-white p-4 sm:px-5 sm:py-4">
+          <div className="flex items-start gap-2 text-[12.5px] font-medium leading-snug text-slate-700 sm:items-center sm:text-[13px]">
+            <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-amber-500 sm:mt-0" aria-hidden="true" />
             <span>Sedang Berjalan / Perlu Perhatian</span>
           </div>
           <div className="mt-2 flex items-baseline gap-2.5">
@@ -278,9 +278,9 @@ export function MatrixView({
           </div>
         </div>
 
-        <div className="px-5 py-4">
-          <div className="flex items-center gap-2 text-[13px] font-medium text-slate-700">
-            <span className="h-2.5 w-2.5 rounded-full bg-red-600" aria-hidden="true" />
+        <div className="bg-white p-4 sm:px-5 sm:py-4">
+          <div className="flex items-center gap-2 text-[12.5px] font-medium text-slate-700 sm:text-[13px]">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-red-600" aria-hidden="true" />
             <span>Kendala Serius (Merah)</span>
           </div>
           <div className="mt-2 flex items-baseline gap-2.5">
@@ -300,7 +300,7 @@ export function MatrixView({
           aria-label={`Intisari kondisi ${activeInst.shortName}`}
           className="overflow-hidden rounded-lg border border-slate-200/90 bg-white"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 px-6 py-4">
+          <div className="flex flex-col justify-between gap-3 border-b border-slate-200/80 px-4 py-4 sm:flex-row sm:items-center sm:px-6">
             <div>
               <h2 className="font-display text-base font-semibold text-slate-900">
                 Intisari Kondisi {activeInst.shortName} untuk Ketua Yayasan
@@ -312,16 +312,16 @@ export function MatrixView({
             <button
               type="button"
               onClick={() => onOpenInstitution(selectedInstitution)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-teal-800 px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-teal-900 whitespace-nowrap shrink-0"
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-md bg-teal-800 px-4 py-2 text-[13.5px] font-medium text-white transition-colors hover:bg-teal-900 sm:min-h-[40px] sm:w-auto sm:text-[13px] sm:whitespace-nowrap sm:shrink-0"
             >
               <span>Baca Evaluasi & Rencana Aksi {activeInst.shortName}</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
             </button>
           </div>
 
           <div className="grid grid-cols-1 divide-y divide-slate-200/80 lg:grid-cols-2 lg:divide-x lg:divide-y-0">
             {/* Good / Completed */}
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <div className="flex items-center gap-2 text-sm font-semibold text-emerald-800">
                 <span className="h-2.5 w-2.5 rounded-full bg-emerald-600" aria-hidden="true" />
                 <span>Sudah Berjalan Baik ({digest.goodItems.length} aspek)</span>
@@ -363,7 +363,7 @@ export function MatrixView({
             </div>
 
             {/* Needs Attention */}
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <div className="flex items-center gap-2 text-sm font-semibold text-amber-800">
                 <span className="h-2.5 w-2.5 rounded-full bg-amber-500" aria-hidden="true" />
                 <span>
@@ -428,8 +428,8 @@ export function MatrixView({
 
       {/* Toolbar + Main Table */}
       <div className="space-y-3">
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-          <div className="inline-flex flex-wrap items-center gap-1 self-start rounded-lg border border-slate-200/80 bg-white p-1">
+        <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
+          <div className="grid w-full grid-cols-2 gap-1 rounded-lg border border-slate-200/80 bg-white p-1 sm:inline-flex sm:w-auto sm:items-center">
             {(
               [
                 { id: 'all', label: 'Semua Status' },
@@ -442,7 +442,7 @@ export function MatrixView({
                 key={tab.id}
                 type="button"
                 onClick={() => setStatusFilter(tab.id)}
-                className={`min-h-[36px] rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                className={`min-h-[42px] rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors sm:min-h-[36px] sm:whitespace-nowrap sm:shrink-0 ${
                   statusFilter === tab.id
                     ? 'bg-slate-900 text-white'
                     : 'text-slate-600 hover:text-slate-900'
@@ -465,7 +465,7 @@ export function MatrixView({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari kata kunci laporan..."
                 aria-label="Cari indikator, kondisi, atau penanggung jawab"
-                className="min-h-[40px] w-full rounded-md border border-slate-200 bg-white py-2 pl-9 pr-3 text-[13.5px] text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700"
+                className="min-h-[44px] w-full rounded-md border border-slate-200 bg-white py-2 pl-9 pr-3 text-base text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700 sm:min-h-[40px] sm:text-[13.5px]"
               />
             </div>
 
@@ -488,7 +488,113 @@ export function MatrixView({
             aria-label={`Rincian 8 Aspek ${activeInst.shortName}`}
             className="overflow-hidden rounded-lg border border-slate-200/90 bg-white"
           >
-            <div className="overflow-x-auto">
+            {/* Mobile Vertical Card List (Zero Horizontal Scroll) */}
+            <div className="divide-y divide-slate-200/80 md:hidden">
+              {filteredIndicators.length === 0 ? (
+                <div className="px-5 py-12 text-center">
+                  <p className="text-[15px] font-medium text-slate-700">
+                    Tidak ada bagian yang cocok dengan pilihan filter saat ini.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStatusFilter('all');
+                      setSearchQuery('');
+                    }}
+                    className="mt-3 min-h-[44px] rounded-md border border-slate-300 bg-white px-4 py-2 text-[13.5px] font-medium text-slate-700 hover:bg-slate-50"
+                  >
+                    Tampilkan Semua Aspek
+                  </button>
+                </div>
+              ) : (
+                filteredIndicators.map((indicator) => {
+                  const cell = cells[makeCellKey(selectedInstitution, indicator.id)];
+                  if (!cell) return null;
+                  const canEditThisCell =
+                    editableScope === 'ALL' || editableScope === selectedInstitution;
+
+                  return (
+                    <article
+                      key={indicator.id}
+                      onClick={() => onSelectCell(selectedInstitution, indicator.id)}
+                      className="cursor-pointer p-4 transition-colors active:bg-slate-50"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-start gap-2">
+                          <span className="mt-0.5 font-mono text-[13px] font-semibold text-slate-400 tabular-nums">
+                            {String(indicator.order).padStart(2, '0')}
+                          </span>
+                          <h3 className="font-display text-[15.5px] font-semibold leading-snug text-slate-900">
+                            {indicator.label}
+                          </h3>
+                        </div>
+                      </div>
+
+                      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                        <StatusIndicator status={cell.status} compact />
+                        {canEditThisCell && (
+                          <div
+                            className="flex items-center gap-2"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            {(['hijau', 'kuning', 'merah'] as IndicatorStatus[]).map((st) => (
+                              <button
+                                key={st}
+                                type="button"
+                                title={`Ubah ke ${STATUS_META[st].label}`}
+                                aria-label={`Ubah status ${indicator.label} ${selectedInstitution} ke ${STATUS_META[st].label}`}
+                                onClick={() =>
+                                  onQuickStatusChange(selectedInstitution, indicator.id, st)
+                                }
+                                className={`h-5 w-5 rounded-full border transition-transform ${
+                                  STATUS_META[st].dotColor
+                                } ${
+                                  cell.status === st
+                                    ? 'border-slate-900 scale-110'
+                                    : 'border-transparent opacity-40'
+                                }`}
+                              />
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      <p className="mt-3 text-[14.5px] leading-relaxed text-slate-900">
+                        {cell.summary}
+                      </p>
+
+                      <div className="mt-2.5 space-y-1.5 text-[13.5px] leading-relaxed text-slate-700">
+                        <p>
+                          <span className="font-semibold text-slate-800">Tindak lanjut:</span>{' '}
+                          {cell.actionRequired}
+                        </p>
+                        <p className="text-slate-600">
+                          <span className="font-semibold text-slate-800">Bukti:</span>{' '}
+                          {cell.evidence}
+                        </p>
+                      </div>
+
+                      <div className="mt-3.5 flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
+                        <div className="min-w-0 text-[13px] text-slate-600">
+                          <span className="font-medium text-slate-800">{cell.pic}</span>
+                          <span className="mx-1.5 text-slate-300" aria-hidden="true">
+                            ·
+                          </span>
+                          <span className="font-mono tabular-nums">{cell.deadline}</span>
+                        </div>
+                        <span className="inline-flex min-h-[36px] items-center gap-1 text-[13.5px] font-semibold text-teal-800 whitespace-nowrap shrink-0">
+                          <span>Lihat Detail</span>
+                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </span>
+                      </div>
+                    </article>
+                  );
+                })
+              )}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden overflow-x-auto md:block">
               <table className="w-full min-w-[780px] border-collapse text-left">
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-50/70 text-[13px] font-semibold text-slate-700">
@@ -621,13 +727,13 @@ export function MatrixView({
               </table>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200/80 bg-slate-50/50 px-5 py-4 text-[13px] text-slate-600">
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 bg-slate-50/50 px-4 py-4 text-[13px] text-slate-600 sm:px-5">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                 <StatusIndicator status="hijau" compact />
                 <StatusIndicator status="kuning" compact />
                 <StatusIndicator status="merah" compact />
               </div>
-              <span>Klik baris mana saja atau tombol &ldquo;Lihat Detail&rdquo; untuk membaca lebih lengkap</span>
+              <span>Ketuk bagian mana saja untuk membaca rincian lengkap</span>
             </div>
           </section>
         ) : (
@@ -636,7 +742,66 @@ export function MatrixView({
             aria-label="Perbandingan 8 Aspek 3 Lembaga"
             className="overflow-hidden rounded-lg border border-slate-200/90 bg-white"
           >
-            <div className="overflow-x-auto">
+            {/* Mobile Stacked Comparison Cards */}
+            <div className="divide-y divide-slate-200/80 md:hidden">
+              {filteredIndicators.length === 0 ? (
+                <div className="px-5 py-12 text-center">
+                  <p className="text-[15px] font-medium text-slate-700">
+                    Tidak ada bagian yang cocok dengan pilihan filter saat ini.
+                  </p>
+                </div>
+              ) : (
+                filteredIndicators.map((indicator) => (
+                  <div key={indicator.id} className="p-4">
+                    <div className="flex items-start gap-2 pb-3">
+                      <span className="mt-0.5 font-mono text-[13px] font-semibold text-slate-400 tabular-nums">
+                        {String(indicator.order).padStart(2, '0')}
+                      </span>
+                      <h3 className="font-display text-[15.5px] font-semibold text-slate-900">
+                        {indicator.label}
+                      </h3>
+                    </div>
+
+                    <div className="divide-y divide-slate-100 rounded-md border border-slate-200/80 bg-slate-50/40">
+                      {INSTITUTION_ORDER.map((instId) => {
+                        const cell = cells[makeCellKey(instId, indicator.id)];
+                        if (!cell) return null;
+                        const dimmed = statusFilter !== 'all' && cell.status !== statusFilter;
+                        return (
+                          <button
+                            key={instId}
+                            type="button"
+                            onClick={() => onSelectCell(instId, indicator.id)}
+                            className={`flex w-full flex-col gap-1.5 p-3.5 text-left transition-opacity active:bg-slate-100 ${
+                              dimmed ? 'opacity-40' : 'opacity-100'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-display text-sm font-bold text-slate-900">
+                                {instId}
+                              </span>
+                              <StatusIndicator status={cell.status} compact />
+                            </div>
+                            <p className="text-[14px] leading-relaxed text-slate-800">
+                              {cell.summary}
+                            </p>
+                            <div className="flex items-center justify-between text-xs text-slate-500">
+                              <span>
+                                {cell.pic} · <span className="font-mono">{cell.deadline}</span>
+                              </span>
+                              <span className="font-semibold text-teal-800">Detail →</span>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Desktop 8x3 Comparison Table */}
+            <div className="hidden overflow-x-auto md:block">
               <table className="w-full min-w-[940px] border-collapse text-left">
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-50/70">
@@ -787,13 +952,13 @@ export function MatrixView({
       {/* Bottom Two-Column Overview */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Institution Readiness Breakdown */}
-        <section className="rounded-lg border border-slate-200/90 bg-white p-6 lg:col-span-6">
+        <section className="rounded-lg border border-slate-200/90 bg-white p-4 sm:p-6 lg:col-span-6">
           <div className="border-b border-slate-100 pb-4">
             <h2 className="font-display text-base font-semibold text-slate-900">
               Ringkasan Kondisi 3 Lembaga
             </h2>
             <p className="mt-0.5 text-[13px] text-slate-600">
-              Tekan tombol di sebelah kanan untuk berpindah lembaga
+              Tekan tombol di bawah untuk berpindah lembaga
             </p>
           </div>
 
@@ -802,7 +967,7 @@ export function MatrixView({
               const isCurrent = !compareMode && selectedInstitution === institution.id;
               return (
                 <div key={institution.id} className="py-4 first:pt-1 last:pb-1">
-                  <div className="flex items-center justify-between gap-4">
+                  <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center sm:gap-4">
                     <div>
                       <div className="flex flex-wrap items-center gap-2 font-display text-[15px] font-semibold text-slate-900">
                         <span>{institution.fullName}</span>
@@ -825,8 +990,9 @@ export function MatrixView({
                       onClick={() => {
                         setCompareMode(false);
                         onSelectInstitution(institution.id);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
-                      className={`min-h-[38px] rounded-md border px-3.5 py-1.5 text-[13px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                      className={`min-h-[42px] w-full rounded-md border px-3.5 py-1.5 text-[13px] font-medium transition-colors whitespace-nowrap sm:min-h-[38px] sm:w-auto sm:shrink-0 ${
                         isCurrent
                           ? 'border-teal-700 bg-teal-50 text-teal-900'
                           : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
@@ -866,8 +1032,8 @@ export function MatrixView({
         </section>
 
         {/* Alur Monitoring & Tindak Lanjut */}
-        <section className="rounded-lg border border-slate-200/90 bg-white p-6 lg:col-span-6">
-          <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-4">
+        <section className="rounded-lg border border-slate-200/90 bg-white p-4 sm:p-6 lg:col-span-6">
+          <div className="flex flex-col justify-between gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:gap-2">
             <div>
               <h2 className="font-display text-base font-semibold text-slate-900">
                 Jadwal & Tahapan Pemantauan
@@ -879,7 +1045,7 @@ export function MatrixView({
             <button
               type="button"
               onClick={onOpenTimeline}
-              className="inline-flex min-h-[38px] items-center gap-1 rounded-md border border-slate-200 bg-white px-3.5 py-1.5 text-[13px] font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
+              className="inline-flex min-h-[42px] w-full items-center justify-center gap-1 rounded-md border border-slate-200 bg-white px-3.5 py-1.5 text-[13px] font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap sm:min-h-[38px] sm:w-auto sm:shrink-0"
             >
               <span>Lihat Jadwal Lengkap</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

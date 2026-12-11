@@ -21,6 +21,14 @@
   .font-mono, code, pre {
     font-family: var(--font-mono);
   }
+
+  button, a, select, input, textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 @media print {

@@ -70,7 +70,7 @@ export function CellInspectorDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-slate-900/30 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-end justify-end bg-slate-900/35 backdrop-blur-[1px] sm:items-stretch"
       role="dialog"
       aria-modal="true"
       aria-labelledby="drawer-title"
@@ -78,9 +78,10 @@ export function CellInspectorDrawer({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex h-full w-full max-w-xl flex-col border-l border-slate-200 bg-white shadow-xl">
+      <div className="flex max-h-[92dvh] w-full flex-col rounded-t-2xl border-t border-slate-200 bg-white shadow-xl sm:h-full sm:max-h-full sm:max-w-xl sm:rounded-none sm:border-l sm:border-t-0">
+        <div className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-slate-300 sm:hidden" aria-hidden="true" />
         {/* Drawer Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-5">
+        <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-4 py-4 sm:px-6 sm:py-5">
           <div className="min-w-0">
             <div className="flex items-center gap-2 text-xs text-slate-500">
               <span className="font-semibold text-teal-800">{institution.shortName}</span>
@@ -89,11 +90,11 @@ export function CellInspectorDrawer({
             </div>
             <h2
               id="drawer-title"
-              className="mt-1 font-display text-xl font-semibold text-slate-900"
+              className="mt-1 font-display text-lg font-semibold text-slate-900 sm:text-xl"
             >
               {String(indicator.order).padStart(2, '0')}. {indicator.label}
             </h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+            <p className="mt-1 text-[13.5px] leading-relaxed text-slate-600 sm:mt-1.5 sm:text-sm">
               {indicator.description}
             </p>
           </div>
@@ -101,15 +102,15 @@ export function CellInspectorDrawer({
             type="button"
             onClick={onClose}
             aria-label="Tutup panel detail"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-slate-200 text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-teal-700"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-slate-200 text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-teal-700"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4.5 w-4.5" />
           </button>
         </div>
 
         {/* Read-Only Clean Executive View (for Ketua Yayasan) */}
         {!canEditCell ? (
-          <div className="flex flex-1 flex-col justify-between overflow-y-auto px-6 py-6">
+          <div className="flex flex-1 flex-col justify-between overflow-y-auto px-4 py-5 pb-safe sm:px-6 sm:py-6">
             <div className="divide-y divide-slate-200/80">
               <div className="pb-5">
                 <div className="text-xs font-semibold text-slate-500">Status Saat Ini</div>
@@ -177,14 +178,14 @@ export function CellInspectorDrawer({
               )}
             </div>
 
-            <div className="mt-6 flex items-center justify-between gap-3 border-t border-slate-200 pt-4">
+            <div className="mt-6 flex items-center justify-between gap-3 border-t border-slate-200 pt-4 pb-2">
               <span className="text-xs text-slate-500 tabular-nums">
                 Diperbarui: {cell.lastUpdated}
               </span>
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-[42px] rounded-md bg-slate-900 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 whitespace-nowrap shrink-0"
+                className="min-h-[44px] rounded-md bg-slate-900 px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 whitespace-nowrap shrink-0"
               >
                 Tutup
               </button>
@@ -192,7 +193,7 @@ export function CellInspectorDrawer({
           </div>
         ) : (
           /* Editable Form View (for Admin IT / Kepala Lembaga) */
-          <form onSubmit={handleSubmit} className="flex flex-1 flex-col overflow-y-auto px-6 py-6">
+          <form onSubmit={handleSubmit} className="flex flex-1 flex-col overflow-y-auto px-4 py-5 pb-safe sm:px-6 sm:py-6">
             <div className="space-y-6">
               {/* Status Selector */}
               <div>
@@ -240,7 +241,7 @@ export function CellInspectorDrawer({
                   rows={3}
                   value={draft.summary}
                   onChange={(e) => setDraft({ ...draft, summary: e.target.value })}
-                  className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700"
+                  className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700 sm:text-sm"
                 />
               </div>
 
@@ -257,7 +258,7 @@ export function CellInspectorDrawer({
                   rows={2}
                   value={draft.actionRequired}
                   onChange={(e) => setDraft({ ...draft, actionRequired: e.target.value })}
-                  className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700"
+                  className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700 sm:text-sm"
                 />
               </div>
 
@@ -276,7 +277,7 @@ export function CellInspectorDrawer({
                     type="text"
                     value={draft.pic}
                     onChange={(e) => setDraft({ ...draft, pic: e.target.value })}
-                    className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700"
+                    className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700 sm:text-sm"
                   />
                 </div>
                 <div>
@@ -292,7 +293,7 @@ export function CellInspectorDrawer({
                     type="text"
                     value={draft.deadline}
                     onChange={(e) => setDraft({ ...draft, deadline: e.target.value })}
-                    className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 tabular-nums focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700"
+                    className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 tabular-nums focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700 sm:text-sm"
                   />
                 </div>
               </div>
@@ -311,7 +312,7 @@ export function CellInspectorDrawer({
                   type="text"
                   value={draft.evidence}
                   onChange={(e) => setDraft({ ...draft, evidence: e.target.value })}
-                  className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700"
+                  className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700 sm:text-sm"
                 />
                 <p className="mt-1 text-xs text-slate-500">
                   Acuan standar: {indicator.expectedEvidence}
@@ -343,13 +344,13 @@ export function CellInspectorDrawer({
                       ? 'Tambahkan catatan penelaahan atau tindak lanjut untuk kepala lembaga...'
                       : 'Belum ada catatan penelaahan.'
                   }
-                  className="mt-1.5 w-full rounded-md border border-slate-300 bg-slate-50/70 px-3 py-2 text-sm text-slate-900 focus:border-teal-700 focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal-700 disabled:cursor-not-allowed disabled:text-slate-600"
+                  className="mt-1.5 w-full rounded-md border border-slate-300 bg-slate-50/70 px-3 py-2 text-base text-slate-900 focus:border-teal-700 focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal-700 disabled:cursor-not-allowed disabled:text-slate-600 sm:text-sm"
                 />
               </div>
             </div>
 
             {/* Footer */}
-            <div className="mt-6 flex items-center justify-between gap-3 border-t border-slate-200 pt-4">
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 pb-2">
               <div className="text-xs text-slate-500 tabular-nums">
                 {savedNotice ? (
                   <span className="inline-flex items-center gap-1 font-medium text-emerald-700">
@@ -360,17 +361,17 @@ export function CellInspectorDrawer({
                   <span>Pembaruan terakhir: {draft.lastUpdated}</span>
                 )}
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex w-full items-center gap-2 sm:w-auto">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="min-h-[40px] rounded-md border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
+                  className="min-h-[44px] flex-1 rounded-md border border-slate-300 bg-white px-4 py-2 text-[13px] font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap sm:min-h-[40px] sm:flex-none sm:text-xs"
                 >
                   Tutup
                 </button>
                 <button
                   type="submit"
-                  className="min-h-[40px] rounded-md bg-teal-800 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-teal-900 whitespace-nowrap shrink-0"
+                  className="min-h-[44px] flex-1 rounded-md bg-teal-800 px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-teal-900 whitespace-nowrap sm:min-h-[40px] sm:flex-none sm:text-xs"
                 >
                   Simpan Perubahan
                 </button>

@@ -80,7 +80,7 @@ export function TimelineMonitoringView({
         {stages.map((stage) => {
           const doneCount = stage.deliverables.filter((d) => d.done).length;
           return (
-            <div key={stage.id} className="p-6">
+            <div key={stage.id} className="p-4 sm:p-6">
               <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
                 <div>
                   <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -112,7 +112,7 @@ export function TimelineMonitoringView({
                   <button
                     type="button"
                     onClick={() => onToggleStageCompleted(stage.id)}
-                    className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                    className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-md border px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                       stage.completed
                         ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
                         : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
@@ -138,18 +138,18 @@ export function TimelineMonitoringView({
                     type="button"
                     disabled={!canEditStages}
                     onClick={() => onToggleDeliverable(stage.id, deliv.id)}
-                    className="flex w-full items-center gap-3 rounded px-1 py-2.5 text-left text-[13px] transition-colors hover:bg-slate-50 disabled:cursor-default disabled:hover:bg-transparent"
+                    className="flex min-h-[44px] w-full items-center gap-3 rounded px-1 py-2.5 text-left text-[13px] transition-colors hover:bg-slate-50 disabled:cursor-default disabled:hover:bg-transparent"
                   >
                     {deliv.done ? (
-                      <CheckSquare className="h-4 w-4 shrink-0 text-emerald-600" />
+                      <CheckSquare className="h-4.5 w-4.5 shrink-0 text-emerald-600" />
                     ) : (
-                      <Square className="h-4 w-4 shrink-0 text-slate-400" />
+                      <Square className="h-4.5 w-4.5 shrink-0 text-slate-400" />
                     )}
                     <span
                       className={
                         deliv.done
-                          ? 'text-[14px] text-slate-500 line-through'
-                          : 'text-[14px] text-slate-800'
+                          ? 'text-[14.5px] text-slate-500 line-through'
+                          : 'text-[14.5px] text-slate-800'
                       }
                     >
                       {deliv.label}
@@ -165,7 +165,7 @@ export function TimelineMonitoringView({
       {/* Weekly Monitoring Log */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {allowedInstitutionForWeekly !== 'NONE' && (
-          <div className="rounded-lg border border-slate-200/90 bg-white p-6 lg:col-span-5">
+          <div className="rounded-lg border border-slate-200/90 bg-white p-4 sm:p-6 lg:col-span-5">
             <h2 className="font-display text-base font-semibold text-slate-900">
               Catat Laporan Progres Mingguan
             </h2>
@@ -173,7 +173,7 @@ export function TimelineMonitoringView({
               Kepala sekolah / lembaga menyampaikan progres, kendala, dan kebutuhan dukungan
             </p>
             <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label htmlFor="wu-inst" className="block text-xs font-medium text-slate-700">
                     Lembaga
@@ -189,7 +189,7 @@ export function TimelineMonitoringView({
                     onChange={(e) =>
                       setForm({ ...form, institutionId: e.target.value as InstitutionId })
                     }
-                    className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-teal-700 focus:outline-none disabled:bg-slate-50 disabled:text-slate-600"
+                    className="mt-1 min-h-[42px] w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 focus:border-teal-700 focus:outline-none disabled:bg-slate-50 disabled:text-slate-600 sm:min-h-[38px] sm:text-[13px]"
                   >
                     <option value="TKQ">TKQ</option>
                     <option value="SDIT">SDIT</option>
@@ -206,7 +206,7 @@ export function TimelineMonitoringView({
                     placeholder="cth: Kepala TKQ"
                     value={form.author}
                     onChange={(e) => setForm({ ...form, author: e.target.value })}
-                    className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-teal-700 focus:outline-none"
+                    className="mt-1 min-h-[42px] w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 focus:border-teal-700 focus:outline-none sm:min-h-[38px] sm:text-[13px]"
                   />
                 </div>
               </div>
@@ -222,7 +222,7 @@ export function TimelineMonitoringView({
                   placeholder="Apa yang sudah dikerjakan pekan ini dan apa buktinya?"
                   value={form.progress}
                   onChange={(e) => setForm({ ...form, progress: e.target.value })}
-                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-teal-700 focus:outline-none"
+                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 focus:border-teal-700 focus:outline-none sm:text-[13px]"
                 />
               </div>
 
@@ -236,13 +236,13 @@ export function TimelineMonitoringView({
                   placeholder="Kendala lapangan atau hal yang perlu dukungan yayasan..."
                   value={form.blocker}
                   onChange={(e) => setForm({ ...form, blocker: e.target.value })}
-                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-teal-700 focus:outline-none"
+                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 focus:border-teal-700 focus:outline-none sm:text-[13px]"
                 />
               </div>
 
               <button
                 type="submit"
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-teal-800 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-teal-900"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-md bg-teal-800 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-900 sm:min-h-[40px] sm:text-xs"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Tambahkan ke Log Mingguan</span>
@@ -252,7 +252,7 @@ export function TimelineMonitoringView({
         )}
 
         <div
-          className={`rounded-lg border border-slate-200/90 bg-white p-6 ${
+          className={`rounded-lg border border-slate-200/90 bg-white p-4 sm:p-6 ${
             allowedInstitutionForWeekly !== 'NONE' ? 'lg:col-span-7' : 'lg:col-span-12'
           }`}
         >

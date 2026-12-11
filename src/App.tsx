@@ -58,12 +58,12 @@ import { CellInspectorDrawer } from './components/CellInspectorDrawer';
 
 type NavTab = 'matrix' | 'institution' | 'timeline' | 'report' | 'guidelines';
 
-const NAV_ITEMS: { id: NavTab; label: string; icon: typeof LayoutGrid }[] = [
-  { id: 'matrix', label: 'Ringkasan Lembaga', icon: LayoutGrid },
-  { id: 'institution', label: 'Evaluasi & Rencana Aksi', icon: Building2 },
-  { id: 'timeline', label: 'Jadwal & Progres', icon: CalendarCheck },
-  { id: 'report', label: 'Laporan Siap Cetak', icon: FileSpreadsheet },
-  { id: 'guidelines', label: 'Panduan Yayasan', icon: BookOpen },
+const NAV_ITEMS: { id: NavTab; label: string; mobileLabel: string; icon: typeof LayoutGrid }[] = [
+  { id: 'matrix', label: 'Ringkasan Lembaga', mobileLabel: 'Ringkasan', icon: LayoutGrid },
+  { id: 'institution', label: 'Evaluasi & Rencana Aksi', mobileLabel: 'Evaluasi', icon: Building2 },
+  { id: 'timeline', label: 'Jadwal & Progres', mobileLabel: 'Jadwal', icon: CalendarCheck },
+  { id: 'report', label: 'Laporan Siap Cetak', mobileLabel: 'Laporan', icon: FileSpreadsheet },
+  { id: 'guidelines', label: 'Panduan Yayasan', mobileLabel: 'Panduan', icon: BookOpen },
 ];
 
 const INSTITUTION_IDS: InstitutionId[] = ['TKQ', 'SDIT', 'MDTU'];
@@ -373,10 +373,15 @@ export default function App() {
     }
   };
 
+  const handleSwitchTab = (tab: NavTab) => {
+    setActiveTab(tab);
+    setMobileMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleOpenInstitution = (institutionId: InstitutionId) => {
     setSelectedInstitution(institutionId);
-    setActiveTab('institution');
-    setMobileMenuOpen(false);
+    handleSwitchTab('institution');
   };
 
   const handleUpdateInstitutionInfo = async (id: InstitutionId, updated: InstitutionInfo) => {
@@ -896,11 +901,8 @@ export default function App() {
               <button
                 key={item.id}
                 type="button"
-                onClick={() => {
-                  setActiveTab(item.id);
-                  setMobileMenuOpen(false);
-                }}
-                className={`flex min-h-[42px] w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-[14px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                onClick={() => handleSwitchTab(item.id)}
+                className={`flex min-h-[44px] w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-[14px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                   active
                     ? 'bg-teal-50/90 text-teal-950 font-semibold'
                     : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900'
@@ -1073,18 +1075,18 @@ export default function App() {
         {/* Main Workspace */}
         <div className="flex min-w-0 flex-1 flex-col">
           {/* Top Bar */}
-          <header className="no-print sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-slate-200/80 bg-white/95 px-5 py-3.5 backdrop-blur-xs sm:px-8">
-            <div className="flex min-w-0 items-center gap-3">
+          <header className="no-print sticky top-0 z-20 flex h-13 items-center justify-between gap-2.5 border-b border-slate-200/80 bg-white/95 px-3.5 backdrop-blur-xs sm:h-auto sm:gap-4 sm:px-8 sm:py-3.5">
+            <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
                 aria-label="Buka menu navigasi"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50 lg:hidden"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-slate-200 text-slate-700 hover:bg-slate-50 lg:hidden"
               >
-                <Menu className="h-4 w-4" />
+                <Menu className="h-4.5 w-4.5" />
               </button>
 
-              <div className="flex min-w-0 items-center gap-2 text-xs text-slate-500">
+              <div className="flex min-w-0 items-center gap-2 text-[13px] text-slate-500 sm:text-xs">
                 <span className="hidden font-medium text-slate-600 sm:inline whitespace-nowrap shrink-0">
                   RAKOR 5 Desember 2026
                 </span>
@@ -1099,16 +1101,17 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleExportExcel}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md bg-teal-800 px-3.5 py-2 text-[13px] font-medium text-white transition-colors hover:bg-teal-900 whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-teal-800 px-3 py-2 text-[13px] font-medium text-white transition-colors hover:bg-teal-900 whitespace-nowrap shrink-0 sm:px-3.5"
               >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Unduh Laporan Excel</span>
+                <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="sm:hidden">Excel</span>
+                <span className="hidden sm:inline">Unduh Laporan Excel</span>
               </button>
             </div>
           </header>
 
           {/* Main Viewport */}
-          <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-7 sm:px-8 lg:px-10 lg:py-8">
+          <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-5 pb-24 sm:px-8 sm:py-7 lg:px-10 lg:py-8 lg:pb-10">
             <input
               ref={fileInputRef}
               type="file"
@@ -1149,7 +1152,7 @@ export default function App() {
                 onSelectCell={handleSelectCell}
                 onQuickStatusChange={handleQuickStatusChange}
                 onOpenInstitution={handleOpenInstitution}
-                onOpenTimeline={() => setActiveTab('timeline')}
+                onOpenTimeline={() => handleSwitchTab('timeline')}
                 onExportCsv={handleExportCsv}
               />
             )}
@@ -1165,7 +1168,7 @@ export default function App() {
                 additionalNotes={state.additionalNotes}
                 canEditInstitution={canEditInstitution(selectedInstitution)}
                 canResolveSupport={isAdminIt}
-                onOpenIndicators={() => setActiveTab('matrix')}
+                onOpenIndicators={() => handleSwitchTab('matrix')}
                 onUpdateInstitutionInfo={handleUpdateInstitutionInfo}
                 onAddActionPlan={handleAddActionPlan}
                 onUpdateActionPlan={handleUpdateActionPlan}
@@ -1181,7 +1184,7 @@ export default function App() {
                 onExportInstitutionJson={handleExportInstitutionJson}
                 onOpenReportForInstitution={(id) => {
                   setSelectedInstitution(id);
-                  setActiveTab('report');
+                  handleSwitchTab('report');
                 }}
               />
             )}
@@ -1216,6 +1219,46 @@ export default function App() {
           </main>
         </div>
       </div>
+
+      {/* Fixed Mobile Bottom Navigation Bar (Thumb Zone) */}
+      <nav
+        aria-label="Navigasi cepat ponsel"
+        className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/90 bg-white/95 backdrop-blur-md pb-safe lg:hidden"
+      >
+        <div className="grid grid-cols-5 items-stretch">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleSwitchTab(item.id)}
+                aria-current={active ? 'page' : undefined}
+                className={`relative flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-1.5 transition-colors ${
+                  active
+                    ? 'text-teal-800 font-semibold'
+                    : 'text-slate-500 hover:text-slate-900 font-medium'
+                }`}
+              >
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-0 inset-x-3 h-0.5 rounded-full bg-teal-700"
+                  />
+                )}
+                <Icon
+                  className={`h-5 w-5 shrink-0 ${active ? 'text-teal-800' : 'text-slate-400'}`}
+                  aria-hidden="true"
+                />
+                <span className="max-w-full truncate text-[11px] leading-none">
+                  {item.mobileLabel}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
 
       {/* Cell Detail & Status Editor Drawer */}
       <CellInspectorDrawer
