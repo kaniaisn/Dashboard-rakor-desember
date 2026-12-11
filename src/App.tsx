@@ -1191,8 +1191,8 @@ export default function App() {
                 className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-teal-800 px-3 py-2 text-[13px] font-medium text-white transition-colors hover:bg-teal-900 whitespace-nowrap shrink-0 sm:px-3.5"
               >
                 <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span className="sm:hidden">Excel</span>
-                <span className="hidden sm:inline">Unduh Laporan Excel</span>
+                <span className="sm:hidden">Excel 3 Sheet</span>
+                <span className="hidden sm:inline">Unduh Excel (3 Sheet)</span>
               </button>
             </div>
           </header>
@@ -1298,6 +1298,7 @@ export default function App() {
                 additionalNotes={state.additionalNotes}
                 showTechnicalExports={isCloudAuthorized}
                 onExportCsv={handleExportCsv}
+                onExportExcel={handleExportExcel}
                 onExportInstitutionJson={handleExportInstitutionJson}
               />
             )}

@@ -20,6 +20,7 @@ interface ReportViewProps {
   additionalNotes: AdditionalNoteItem[];
   showTechnicalExports?: boolean;
   onExportCsv: () => void;
+  onExportExcel: () => void;
   onExportInstitutionJson: (id: InstitutionId) => void;
 }
 
@@ -34,6 +35,7 @@ export function ReportView({
   additionalNotes,
   showTechnicalExports = false,
   onExportCsv,
+  onExportExcel,
   onExportInstitutionJson,
 }: ReportViewProps) {
   const [selectedId, setSelectedId] = useState<InstitutionId>(initialInstitution);
@@ -108,6 +110,15 @@ export function ReportView({
               </button>
             </>
           )}
+
+          <button
+            type="button"
+            onClick={onExportExcel}
+            className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-md border border-teal-700 bg-white px-4 py-2 text-[13.5px] font-medium text-teal-900 transition-colors hover:bg-teal-50 whitespace-nowrap sm:min-h-[40px] sm:w-auto sm:text-[13px] sm:shrink-0"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            <span>Unduh Excel (3 Sheet)</span>
+          </button>
 
           <button
             type="button"
