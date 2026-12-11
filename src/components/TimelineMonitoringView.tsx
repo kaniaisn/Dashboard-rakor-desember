@@ -6,7 +6,7 @@ interface TimelineMonitoringViewProps {
   stages: MonitoringStage[];
   weeklyUpdates: MonitoringState['weeklyUpdates'];
   canEditStages?: boolean;
-  allowedInstitutionForWeekly?: 'ALL' | InstitutionId;
+  allowedInstitutionForWeekly?: 'ALL' | 'NONE' | InstitutionId;
   onToggleDeliverable: (stageId: string, deliverableId: string) => void;
   onToggleStageCompleted: (stageId: string) => void;
   onAddWeeklyUpdate: (update: {
@@ -28,7 +28,7 @@ export function TimelineMonitoringView({
   onAddWeeklyUpdate,
 }: TimelineMonitoringViewProps) {
   const [form, setForm] = useState({
-    institutionId: (allowedInstitutionForWeekly === 'ALL'
+    institutionId: (allowedInstitutionForWeekly === 'ALL' || allowedInstitutionForWeekly === 'NONE'
       ? 'TKQ'
       : allowedInstitutionForWeekly) as InstitutionId,
     author: '',
@@ -38,7 +38,7 @@ export function TimelineMonitoringView({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.progress.trim()) return;
+    if (allowedInstitutionForWeekly === 'NONE' || !form.progress.trim()) return;
     const effectiveInst =
       allowedInstitutionForWeekly === 'ALL' ? form.institutionId : allowedInstitutionForWeekly;
     const dateFormatted = new Intl.DateTimeFormat('id-ID', {
@@ -58,29 +58,29 @@ export function TimelineMonitoringView({
   };
 
   return (
-    <div className="space-y-6">
-      <div className="border-b border-slate-200 pb-5">
+    <div className="space-y-8">
+      <div className="border-b border-slate-200/80 pb-6">
         <p className="text-xs font-medium text-teal-800">
           Alur Kerja Pemantauan · 5 Desember 2026 – 8 Januari 2027
         </p>
-        <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-slate-900">
-          Alur Monitoring Ketua Yayasan & Progres Mingguan
+        <h1 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-slate-900">
+          Alur Monitoring & Progres Mingguan
         </h1>
-        <p className="mt-1 max-w-3xl text-sm text-slate-600">
-          Tandai capaian setiap tahapan mekanisme pemantauan jarak jauh dan catat pembaruan progres
-          mingguan dari masing-masing Kepala Lembaga.
+        <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600">
+          Capaian tahapan mekanisme pemantauan jarak jauh beserta catatan progres mingguan dari
+          masing-masing Kepala Lembaga.
         </p>
       </div>
 
-      {/* 5 Stages */}
-      <section className="space-y-3" aria-label="Tahapan pemantauan Ketua Yayasan">
+      {/* Unified 5-Stage Chronological Card */}
+      <section
+        className="divide-y divide-slate-200/80 rounded-lg border border-slate-200/90 bg-white"
+        aria-label="Tahapan pemantauan dan progres mingguan"
+      >
         {stages.map((stage) => {
           const doneCount = stage.deliverables.filter((d) => d.done).length;
           return (
-            <div
-              key={stage.id}
-              className="rounded-lg border border-slate-200 bg-white p-5"
-            >
+            <div key={stage.id} className="p-6">
               <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
                 <div>
                   <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -100,10 +100,10 @@ export function TimelineMonitoringView({
                       {doneCount}/{stage.deliverables.length} item selesai
                     </span>
                   </div>
-                  <h2 className="mt-1 font-display text-base font-semibold text-slate-900">
+                  <h2 className="mt-1.5 font-display text-base font-semibold text-slate-900">
                     {stage.title}
                   </h2>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                  <p className="mt-1 text-[13px] leading-relaxed text-slate-600">
                     {stage.description}
                   </p>
                 </div>
@@ -118,7 +118,11 @@ export function TimelineMonitoringView({
                       : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
                   }`}
                 >
-                  {stage.completed ? 'Tahap Selesai' : canEditStages ? 'Tandai Selesai' : 'Menunggu Ketua Yayasan'}
+                  {stage.completed
+                    ? 'Tahap Selesai'
+                    : canEditStages
+                      ? 'Tandai Selesai'
+                      : 'Menunggu Admin IT'}
                 </button>
               </div>
 
@@ -129,7 +133,7 @@ export function TimelineMonitoringView({
                     type="button"
                     disabled={!canEditStages}
                     onClick={() => onToggleDeliverable(stage.id, deliv.id)}
-                    className="flex w-full items-center gap-3 rounded px-1 py-2 text-left text-xs transition-colors hover:bg-slate-50 disabled:cursor-default disabled:hover:bg-transparent"
+                    className="flex w-full items-center gap-3 rounded px-1 py-2.5 text-left text-[13px] transition-colors hover:bg-slate-50 disabled:cursor-default disabled:hover:bg-transparent"
                   >
                     {deliv.done ? (
                       <CheckSquare className="h-4 w-4 shrink-0 text-emerald-600" />
@@ -149,7 +153,7 @@ export function TimelineMonitoringView({
 
       {/* Weekly Monitoring Log */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="rounded-lg border border-slate-200 bg-white p-5 lg:col-span-5">
+        <div className="rounded-lg border border-slate-200/90 bg-white p-6 lg:col-span-5">
           <h2 className="font-display text-base font-semibold text-slate-900">
             Catat Laporan Progres Mingguan
           </h2>
@@ -157,107 +161,102 @@ export function TimelineMonitoringView({
             Kepala lembaga menyampaikan progres, kendala, dan kebutuhan dukungan
           </p>
 
-          <form onSubmit={handleSubmit} className="mt-4 space-y-3">
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label
-                  htmlFor="wu-inst"
-                  className="block text-xs font-medium text-slate-700"
-                >
-                  Lembaga
-                </label>
-                <select
-                  id="wu-inst"
-                  disabled={allowedInstitutionForWeekly !== 'ALL'}
-                  value={
-                    allowedInstitutionForWeekly === 'ALL'
-                      ? form.institutionId
-                      : allowedInstitutionForWeekly
-                  }
-                  onChange={(e) =>
-                    setForm({ ...form, institutionId: e.target.value as InstitutionId })
-                  }
-                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-teal-700 focus:outline-none disabled:bg-slate-50 disabled:text-slate-600"
-                >
-                  <option value="TKQ">TKQ</option>
-                  <option value="SDIT">SDIT</option>
-                  <option value="MDTU">MDTU</option>
-                </select>
+          {allowedInstitutionForWeekly === 'NONE' ? (
+            <div className="mt-4 rounded-md border border-slate-200 bg-slate-50/70 p-4 text-[13px] leading-relaxed text-slate-600">
+              Mode pemantauan langsung (hanya baca). Masuk dengan akun Google Kepala Lembaga atau
+              Admin IT melalui bilah samping untuk menambahkan laporan progres mingguan.
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="wu-inst" className="block text-xs font-medium text-slate-700">
+                    Lembaga
+                  </label>
+                  <select
+                    id="wu-inst"
+                    disabled={allowedInstitutionForWeekly !== 'ALL'}
+                    value={
+                      allowedInstitutionForWeekly === 'ALL'
+                        ? form.institutionId
+                        : allowedInstitutionForWeekly
+                    }
+                    onChange={(e) =>
+                      setForm({ ...form, institutionId: e.target.value as InstitutionId })
+                    }
+                    className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-teal-700 focus:outline-none disabled:bg-slate-50 disabled:text-slate-600"
+                  >
+                    <option value="TKQ">TKQ</option>
+                    <option value="SDIT">SDIT</option>
+                    <option value="MDTU">MDTU</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="wu-author" className="block text-xs font-medium text-slate-700">
+                    Pelapor / Jabatan
+                  </label>
+                  <input
+                    id="wu-author"
+                    type="text"
+                    placeholder="cth: Kepala TKQ"
+                    value={form.author}
+                    onChange={(e) => setForm({ ...form, author: e.target.value })}
+                    className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-teal-700 focus:outline-none"
+                  />
+                </div>
               </div>
+
               <div>
-                <label
-                  htmlFor="wu-author"
-                  className="block text-xs font-medium text-slate-700"
-                >
-                  Pelapor / Jabatan
+                <label htmlFor="wu-progress" className="block text-xs font-medium text-slate-700">
+                  Progres & Bukti Pelaksanaan
                 </label>
-                <input
-                  id="wu-author"
-                  type="text"
-                  placeholder="cth: Kepala TKQ"
-                  value={form.author}
-                  onChange={(e) => setForm({ ...form, author: e.target.value })}
-                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+                <textarea
+                  id="wu-progress"
+                  rows={3}
+                  required
+                  placeholder="Apa yang sudah dikerjakan pekan ini dan apa buktinya?"
+                  value={form.progress}
+                  onChange={(e) => setForm({ ...form, progress: e.target.value })}
+                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-teal-700 focus:outline-none"
                 />
               </div>
-            </div>
 
-            <div>
-              <label
-                htmlFor="wu-progress"
-                className="block text-xs font-medium text-slate-700"
+              <div>
+                <label htmlFor="wu-blocker" className="block text-xs font-medium text-slate-700">
+                  Kendala & Dukungan yang Dibutuhkan
+                </label>
+                <textarea
+                  id="wu-blocker"
+                  rows={2}
+                  placeholder="Kendala lapangan atau hal yang perlu dukungan yayasan..."
+                  value={form.blocker}
+                  onChange={(e) => setForm({ ...form, blocker: e.target.value })}
+                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-teal-700 focus:outline-none"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-teal-800 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-teal-900"
               >
-                Progres & Bukti Pelaksanaan
-              </label>
-              <textarea
-                id="wu-progress"
-                rows={3}
-                required
-                placeholder="Apa yang sudah dikerjakan pekan ini dan apa buktinya?"
-                value={form.progress}
-                onChange={(e) => setForm({ ...form, progress: e.target.value })}
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="wu-blocker"
-                className="block text-xs font-medium text-slate-700"
-              >
-                Kendala & Dukungan yang Dibutuhkan
-              </label>
-              <textarea
-                id="wu-blocker"
-                rows={2}
-                placeholder="Kendala lapangan atau hal yang perlu dukungan yayasan..."
-                value={form.blocker}
-                onChange={(e) => setForm({ ...form, blocker: e.target.value })}
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-teal-800 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-teal-900"
-            >
-              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Tambahkan ke Log Mingguan</span>
-            </button>
-          </form>
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Tambahkan ke Log Mingguan</span>
+              </button>
+            </form>
+          )}
         </div>
 
-        <div className="rounded-lg border border-slate-200 bg-white p-5 lg:col-span-7">
+        <div className="rounded-lg border border-slate-200/90 bg-white p-6 lg:col-span-7">
           <h2 className="font-display text-base font-semibold text-slate-900">
             Riwayat Monitoring Mingguan ({weeklyUpdates.length})
           </h2>
           <p className="mt-0.5 text-xs text-slate-500">
-            Catatan laporan progres dari kepala lembaga yang dipantau Ketua Yayasan
+            Catatan laporan progres dari kepala lembaga yang terpantau secara real-time
           </p>
 
-          <div className="mt-4 divide-y divide-slate-200">
+          <div className="mt-4 divide-y divide-slate-200/80">
             {weeklyUpdates.map((item) => (
-              <article key={item.id} className="py-3.5 first:pt-1 last:pb-1">
+              <article key={item.id} className="py-4 first:pt-1 last:pb-1">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="font-semibold text-teal-800">{item.institutionId}</span>
                   <span aria-hidden="true" className="text-slate-300">
@@ -269,8 +268,8 @@ export function TimelineMonitoringView({
                   </span>
                   <span className="font-mono text-slate-500 tabular-nums">{item.date}</span>
                 </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-800">{item.progress}</p>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-2 text-[13px] leading-relaxed text-slate-800">{item.progress}</p>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
                   <span className="font-medium text-slate-600">Kendala / Catatan:</span>{' '}
                   {item.blocker}
                 </p>

@@ -90,15 +90,15 @@ const ROLE_TASKS = [
 
 export function GuidelinesView() {
   return (
-    <div className="space-y-6">
-      <div className="border-b border-slate-200 pb-5">
+    <div className="space-y-8">
+      <div className="border-b border-slate-200/80 pb-6">
         <p className="text-xs font-medium text-teal-800">
           Acuan Strategis RAKOR 5 Desember 2026
         </p>
-        <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-slate-900">
+        <h1 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-slate-900">
           Panduan Mutu, Budaya Kerja & Persiapan SPMB 2027/2028
         </h1>
-        <p className="mt-1 max-w-3xl text-sm text-slate-600">
+        <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600">
           Tema besar YALESEN: Membangun Kepercayaan, Menguatkan Kualitas, Menjaga Keberlanjutan —
           dengan landasan visi Bermanfaat, Profesional, dan Berkelanjutan.
         </p>
@@ -106,11 +106,11 @@ export function GuidelinesView() {
 
       {/* 3 Prinsip & 3 Pertanyaan Budaya Kerja */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <section className="rounded-lg border border-slate-200 bg-white p-5">
+        <section className="rounded-lg border border-slate-200/90 bg-white p-6">
           <h2 className="font-display text-base font-semibold text-slate-900">
             Tiga Prinsip Tata Kelola Mandiri
           </h2>
-          <ol className="mt-3 list-decimal space-y-2.5 pl-4 text-xs leading-relaxed text-slate-700">
+          <ol className="mt-4 list-decimal space-y-3 pl-4 text-[13px] leading-relaxed text-slate-700">
             <li>
               <span className="font-semibold text-slate-900">Kepemimpinan Kepala Lembaga:</span>{' '}
               Kepala lembaga harus mampu memimpin rapat evaluasi tanpa menunggu kehadiran fisik
@@ -129,19 +129,19 @@ export function GuidelinesView() {
           </ol>
         </section>
 
-        <section className="rounded-lg border border-slate-200 bg-white p-5">
+        <section className="rounded-lg border border-slate-200/90 bg-white p-6">
           <h2 className="font-display text-base font-semibold text-slate-900">
             Tiga Pertanyaan Budaya Kerja YALESEN
           </h2>
           <p className="mt-1 text-xs text-slate-500">
             Dari Rapat Menjadi Aksi. Dari Aksi Menjadi Hasil.
           </p>
-          <ol className="mt-3 list-decimal space-y-2.5 pl-4 text-xs leading-relaxed text-slate-700">
+          <ol className="mt-4 list-decimal space-y-3 pl-4 text-[13px] leading-relaxed text-slate-700">
             <li className="font-medium text-slate-900">Apa yang sudah kita kerjakan?</li>
             <li className="font-medium text-slate-900">Apa bukti hasil pekerjaan kita?</li>
             <li className="font-medium text-slate-900">Apa yang harus kita perbaiki berikutnya?</li>
           </ol>
-          <div className="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-600">
+          <div className="mt-5 border-t border-slate-100 pt-3.5 text-xs text-slate-600">
             Empat pilar SPMB TA 2027/2028:{' '}
             <span className="font-medium text-slate-900">
               Kepercayaan · Kualitas · Keunggulan · Sinergi
@@ -151,36 +151,36 @@ export function GuidelinesView() {
       </div>
 
       {/* 8 Program Bersama Tiga Lembaga */}
-      <section className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-        <div className="border-b border-slate-200 px-5 py-4">
+      <section className="overflow-hidden rounded-lg border border-slate-200/90 bg-white">
+        <div className="border-b border-slate-200/80 px-6 py-4">
           <h2 className="font-display text-base font-semibold text-slate-900">
             Program Bersama Tiga Lembaga (Persiapan SPMB 2027/2028)
           </h2>
-          <p className="text-xs text-slate-500">
+          <p className="mt-0.5 text-xs text-slate-500">
             Delapan langkah konkret peningkatan mutu layanan harian sebagai fondasi kepercayaan
             masyarakat
           </p>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[700px] border-collapse text-left text-xs">
+          <table className="w-full min-w-[700px] border-collapse text-left text-[13px]">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/80 font-semibold text-slate-600">
-                <th className="px-4 py-3 w-12 text-center">No</th>
-                <th className="px-4 py-3 w-[24%]">Program</th>
-                <th className="px-4 py-3 w-[44%]">Langkah Nyata</th>
-                <th className="px-4 py-3 w-[26%]">Hasil yang Harus Tersedia</th>
+              <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-semibold text-slate-600">
+                <th className="w-14 px-5 py-3.5 text-center">No</th>
+                <th className="w-[24%] px-5 py-3.5">Program</th>
+                <th className="w-[44%] px-5 py-3.5">Langkah Nyata</th>
+                <th className="w-[26%] px-5 py-3.5">Hasil yang Harus Tersedia</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200">
+            <tbody className="divide-y divide-slate-200/80">
               {SHARED_PROGRAMS.map((item) => (
                 <tr key={item.no} className="hover:bg-slate-50/50">
-                  <td className="px-4 py-3 text-center font-mono text-slate-500 tabular-nums">
+                  <td className="px-5 py-4 text-center font-mono text-xs text-slate-500 tabular-nums">
                     {item.no}
                   </td>
-                  <td className="px-4 py-3 font-medium text-slate-900">{item.program}</td>
-                  <td className="px-4 py-3 text-slate-700">{item.step}</td>
-                  <td className="px-4 py-3 font-medium text-teal-800">{item.output}</td>
+                  <td className="px-5 py-4 font-medium text-slate-900">{item.program}</td>
+                  <td className="px-5 py-4 leading-relaxed text-slate-700">{item.step}</td>
+                  <td className="px-5 py-4 font-medium text-teal-800">{item.output}</td>
                 </tr>
               ))}
             </tbody>
@@ -189,20 +189,20 @@ export function GuidelinesView() {
       </section>
 
       {/* Matriks Tugas Khusus Berdasarkan Jabatan */}
-      <section className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-        <div className="border-b border-slate-200 px-5 py-4">
+      <section className="overflow-hidden rounded-lg border border-slate-200/90 bg-white">
+        <div className="border-b border-slate-200/80 px-6 py-4">
           <h2 className="font-display text-base font-semibold text-slate-900">
             Matriks Tindak Lanjut Berdasarkan Jabatan
           </h2>
-          <p className="text-xs text-slate-500">
+          <p className="mt-0.5 text-xs text-slate-500">
             Pembagian fungsi kerja tindak lanjut di seluruh unsur YALESEN
           </p>
         </div>
-        <div className="divide-y divide-slate-200">
+        <div className="divide-y divide-slate-200/80">
           {ROLE_TASKS.map((item) => (
             <div
               key={item.role}
-              className="grid grid-cols-1 gap-2 px-5 py-3 text-xs sm:grid-cols-12"
+              className="grid grid-cols-1 gap-2 px-6 py-4 text-[13px] leading-relaxed sm:grid-cols-12"
             >
               <div className="font-semibold text-slate-900 sm:col-span-3">{item.role}</div>
               <div className="text-slate-700 sm:col-span-9">{item.task}</div>

@@ -88,7 +88,9 @@ export function CellInspectorDrawer({
             >
               {String(indicator.order).padStart(2, '0')}. {indicator.label}
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-slate-600">{indicator.description}</p>
+            <p className="mt-1.5 text-[13px] leading-relaxed text-slate-600">
+              {indicator.description}
+            </p>
           </div>
           <button
             type="button"
@@ -101,21 +103,21 @@ export function CellInspectorDrawer({
         </div>
 
         {/* Drawer Body */}
-        <form onSubmit={handleSubmit} className="flex flex-1 flex-col overflow-y-auto px-6 py-5">
+        <form onSubmit={handleSubmit} className="flex flex-1 flex-col overflow-y-auto px-6 py-6">
           {!canEditCell && (
-            <div className="mb-4 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
-              Mode baca saja. Hanya Kepala {institution.shortName} atau Ketua Yayasan yang dapat
-              mengubah data indikator lembaga ini.
+            <div className="mb-5 rounded-md border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs leading-relaxed text-slate-600">
+              Mode pemantauan langsung (hanya baca). Hanya Kepala {institution.shortName} atau
+              Admin IT yang dapat mengubah data indikator lembaga ini.
             </div>
           )}
 
-          <div className="space-y-5">
+          <div className="space-y-6">
             {/* Status Selector */}
             <div>
               <label className="block text-xs font-semibold text-slate-700">
                 Status Pemantauan
               </label>
-              <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                 {STATUS_OPTIONS.map((option) => {
                   const meta = STATUS_META[option];
                   const active = draft.status === option;
@@ -125,7 +127,7 @@ export function CellInspectorDrawer({
                       type="button"
                       disabled={!canEditCell}
                       onClick={() => setDraft({ ...draft, status: option })}
-                      className={`flex flex-col items-start gap-1 rounded-lg border px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-teal-700 disabled:cursor-not-allowed disabled:opacity-75 ${
+                      className={`flex flex-col items-start gap-1 rounded-lg border px-3.5 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-teal-700 disabled:cursor-not-allowed disabled:opacity-75 ${
                         active
                           ? `${meta.badgeBg} ${meta.badgeBorder} ring-1 ring-inset ring-slate-900/10`
                           : 'border-slate-200 bg-white hover:bg-slate-50'
@@ -245,10 +247,10 @@ export function CellInspectorDrawer({
                   className="flex items-center gap-1.5 text-xs font-semibold text-slate-700"
                 >
                   <MessageSquare className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-                  <span>Catatan Penelaahan Ketua Yayasan</span>
+                  <span>Catatan Penelaahan Admin IT</span>
                 </label>
                 {!canEditReviewerNote && (
-                  <span className="text-[11px] text-slate-400">Khusus Ketua Yayasan</span>
+                  <span className="text-[11px] text-slate-400">Khusus Admin IT</span>
                 )}
               </div>
               <textarea
@@ -259,8 +261,8 @@ export function CellInspectorDrawer({
                 onChange={(e) => setDraft({ ...draft, reviewerNote: e.target.value })}
                 placeholder={
                   canEditReviewerNote
-                    ? 'Tambahkan arahan korektif atau apresiasi untuk kepala lembaga...'
-                    : 'Belum ada arahan dari Ketua Yayasan.'
+                    ? 'Tambahkan catatan penelaahan atau tindak lanjut untuk kepala lembaga...'
+                    : 'Belum ada catatan penelaahan.'
                 }
                 className="mt-1.5 w-full rounded-md border border-slate-300 bg-slate-50/70 px-3 py-2 text-sm text-slate-900 focus:border-teal-700 focus:bg-white focus:outline-none focus:ring-1 focus:ring-teal-700 disabled:cursor-not-allowed disabled:text-slate-600"
               />

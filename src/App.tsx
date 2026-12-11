@@ -29,7 +29,6 @@ import {
 import {
   INDICATORS,
   INITIAL_MONITORING_STATE,
-  STORAGE_KEY,
   makeCellKey,
 } from './data/monitoringData';
 import { exportMatrixToCsv, exportMatrixToExcel } from './utils/exportReports';
@@ -67,20 +66,6 @@ const NAV_ITEMS: { id: NavTab; label: string; icon: typeof LayoutGrid }[] = [
 
 const INSTITUTION_IDS: InstitutionId[] = ['TKQ', 'SDIT', 'MDTU'];
 
-function loadLocalState(): MonitoringState {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return INITIAL_MONITORING_STATE;
-    const parsed = JSON.parse(raw) as MonitoringState;
-    if (parsed && parsed.cells && parsed.institutions && parsed.stages) {
-      return parsed;
-    }
-    return INITIAL_MONITORING_STATE;
-  } catch {
-    return INITIAL_MONITORING_STATE;
-  }
-}
-
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [member, setMember] = useState<WorkspaceMember | null>(null);
@@ -89,7 +74,7 @@ export default function App() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [syncError, setSyncError] = useState<Error | null>(null);
 
-  const [state, setState] = useState<MonitoringState>(loadLocalState);
+  const [state, setState] = useState<MonitoringState>(INITIAL_MONITORING_STATE);
   const [activeTab, setActiveTab] = useState<NavTab>('matrix');
   const [selectedInstitution, setSelectedInstitution] = useState<InstitutionId>('TKQ');
   const [activeCellKey, setActiveCellKey] = useState<string | null>(null);
@@ -149,24 +134,13 @@ export default function App() {
     return unsubscribe;
   }, []);
 
-  // Auto-seed Firestore once when Ketua Yayasan / Admin signs in
+  // Auto-seed Firestore once when Admin IT signs in
   useEffect(() => {
     if (!user || !member) return;
     if (member.role === 'ketua' || isBootstrapAdminEmail(user.email)) {
       void seedInitialDatabaseIfNeeded(user.uid, false).catch(() => {});
     }
   }, [user, member]);
-
-  // Keep local backup for seamless direct/offline edits when not signed into cloud role
-  useEffect(() => {
-    if (!user || !member) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch {
-        // Ignore storage quota errors
-      }
-    }
-  }, [state, user, member]);
 
   if (syncError) {
     throw syncError;
@@ -182,27 +156,26 @@ export default function App() {
 
   const isCloudAuthorized = Boolean(user && member);
   const isBootstrapAdmin = isBootstrapAdminEmail(user?.email);
-  const isKetua = isCloudAuthorized
-    ? member?.role === 'ketua' || isBootstrapAdmin
-    : true;
+  const isAdminIt =
+    isCloudAuthorized && (member?.role === 'ketua' || isBootstrapAdmin);
 
-  const editableScope: 'ALL' | InstitutionId = isCloudAuthorized
-    ? isKetua || member?.role === 'ketua'
+  const editableScope: 'ALL' | 'NONE' | InstitutionId = isCloudAuthorized
+    ? isAdminIt || member?.role === 'ketua'
       ? 'ALL'
       : member!.role
-    : 'ALL';
+    : 'NONE';
 
   const canEditInstitution = (instId: InstitutionId) => {
-    if (!isCloudAuthorized) return true;
-    return isKetua || member?.role === instId;
+    if (!isCloudAuthorized) return false;
+    return isAdminIt || member?.role === instId;
   };
 
   const roleLabel = !user
-    ? 'Mode Langsung · Pemantauan Jarak Jauh'
+    ? 'Pemantauan Jarak Jauh · Tanpa Login'
     : !member
       ? 'Akun Google Belum Diaktivasi'
       : member.role === 'ketua'
-        ? 'Ketua Yayasan · Sinkron Cloud'
+        ? 'Admin IT · Sinkron Cloud'
         : `Kepala ${member.role} · Sinkron Cloud`;
 
   const handleGoogleLogin = async () => {
@@ -277,7 +250,7 @@ export default function App() {
       },
     }));
     if (isCloudAuthorized && user) {
-      await runCloudWrite(() => saveCellToFirestore(updated, user.uid, isKetua));
+      await runCloudWrite(() => saveCellToFirestore(updated, user.uid, isAdminIt));
     }
   };
 
@@ -312,7 +285,7 @@ export default function App() {
     }));
 
     if (isCloudAuthorized && user) {
-      await runCloudWrite(() => saveCellToFirestore(nextCell, user.uid, isKetua));
+      await runCloudWrite(() => saveCellToFirestore(nextCell, user.uid, isAdminIt));
     }
   };
 
@@ -436,7 +409,7 @@ export default function App() {
       if (isCloudAuthorized && user) {
         await Promise.all([
           saveInstitutionInfoToFirestore(instId, nextInstitution, user.uid),
-          ...cellsToPersist.map((cell) => saveCellToFirestore(cell, user.uid, isKetua)),
+          ...cellsToPersist.map((cell) => saveCellToFirestore(cell, user.uid, isAdminIt)),
           saveInstitutionLogsToFirestore(
             instId,
             nextActionPlans,
@@ -523,7 +496,7 @@ export default function App() {
   };
 
   const handleToggleSupportResolved = async (id: string) => {
-    if (!isKetua) return;
+    if (!isAdminIt) return;
     const target = state.supportRequests.find((s) => s.id === id);
     if (!target) return;
     const nextSupports = state.supportRequests.map((s) =>
@@ -567,7 +540,7 @@ export default function App() {
   };
 
   const handleToggleDeliverable = async (stageId: string, deliverableId: string) => {
-    if (!isKetua) return;
+    if (!isAdminIt) return;
     const nextStages = state.stages.map((stage) => {
       if (stage.id !== stageId) return stage;
       const updatedDeliverables = stage.deliverables.map((d) =>
@@ -587,7 +560,7 @@ export default function App() {
   };
 
   const handleToggleStageCompleted = async (stageId: string) => {
-    if (!isKetua) return;
+    if (!isAdminIt) return;
     const nextStages = state.stages.map((stage) => {
       if (stage.id !== stageId) return stage;
       const nextCompleted = !stage.completed;
@@ -642,14 +615,10 @@ export default function App() {
   };
 
   const handleResetData = async () => {
-    if (!isKetua) return;
+    if (!isAdminIt || !isCloudAuthorized || !user) return;
     setResetting(true);
     try {
-      if (isCloudAuthorized && user) {
-        await seedInitialDatabaseIfNeeded(user.uid, true);
-      } else {
-        localStorage.removeItem(STORAGE_KEY);
-      }
+      await seedInitialDatabaseIfNeeded(user.uid, true);
       setState(INITIAL_MONITORING_STATE);
       setConfirmReset(false);
       setActiveCellKey(null);
@@ -685,7 +654,7 @@ export default function App() {
     <div className="flex h-full flex-col justify-between bg-white">
       <div>
         {/* Brand Block */}
-        <div className="border-b border-slate-200 px-5 py-4">
+        <div className="border-b border-slate-200/80 px-5 py-5">
           <div className="font-display text-base font-bold tracking-tight text-slate-900">
             YALESEN Monitor
           </div>
@@ -693,7 +662,7 @@ export default function App() {
         </div>
 
         {/* Navigation */}
-        <nav className="space-y-1 px-3 py-4" aria-label="Menu utama">
+        <nav className="space-y-1 px-3 py-5" aria-label="Menu utama">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -705,9 +674,9 @@ export default function App() {
                   setActiveTab(item.id);
                   setMobileMenuOpen(false);
                 }}
-                className={`flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                className={`flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-[13px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                   active
-                    ? 'bg-teal-50 text-teal-900'
+                    ? 'bg-teal-50/80 text-teal-900'
                     : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                 }`}
               >
@@ -721,54 +690,36 @@ export default function App() {
           })}
         </nav>
 
-        {/* Quick Institution Jump + Import */}
-        <div className="border-t border-slate-200 px-5 py-4">
-          <div className="text-[11px] font-semibold text-slate-500">Satuan Pendidikan</div>
-          <div className="mt-2 space-y-1">
-            {INSTITUTION_IDS.map((instId) => {
-              const isCurrent = activeTab === 'institution' && selectedInstitution === instId;
-              return (
-                <button
-                  key={instId}
-                  type="button"
-                  onClick={() => handleOpenInstitution(instId)}
-                  className={`flex w-full items-center justify-between rounded px-2 py-1.5 text-left text-xs transition-colors ${
-                    isCurrent
-                      ? 'bg-slate-100 font-semibold text-slate-900'
-                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                  }`}
-                >
-                  <span className="truncate">{state.institutions[instId].fullName}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="mt-4 border-t border-slate-100 pt-3">
+        {isCloudAuthorized && (
+          <div className="border-t border-slate-200/80 px-5 py-4">
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
             >
-              <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+              <Upload className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
               <span>Impor Laporan (.json)</span>
             </button>
-            <p className="mt-1.5 text-[11px] leading-snug text-slate-500">
-              {isKetua
+            <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
+              {isAdminIt
                 ? 'Gabungkan berkas kiriman Kepala TKQ, SDIT, atau MDTU.'
-                : `Muat berkas cadangan untuk lembaga ${member?.role ?? ''}.`}
+                : `Muat berkas cadangan lembaga ${member?.role ?? ''}.`}
             </p>
           </div>
-        </div>
+        )}
       </div>
 
       {/* Footer Utility: Identity, Optional Cloud Sync & Reset */}
-      <div className="border-t border-slate-200 px-5 py-4">
+      <div className="border-t border-slate-200/80 px-5 py-4">
         <div className="truncate text-xs font-semibold text-slate-900">
-          {member?.displayName ?? user?.displayName ?? 'Yati Supriati, SKM., M.Pd.'}
+          {member
+            ? member.role === 'ketua' && member.displayName === 'Ketua Yayasan'
+              ? 'Admin IT'
+              : member.displayName
+            : user?.displayName ?? 'Ketua Yayasan (Yati Supriati)'}
         </div>
-        <div className="text-[11px] font-medium text-teal-800">{roleLabel}</div>
-        {user?.email && <div className="truncate text-[11px] text-slate-500">{user.email}</div>}
+        <div className="mt-0.5 text-[11px] font-medium text-teal-800">{roleLabel}</div>
+        {user?.email && <div className="mt-0.5 truncate text-[11px] text-slate-500">{user.email}</div>}
 
         <div className="mt-3 space-y-2 border-t border-slate-100 pt-3">
           {!user && (
@@ -776,10 +727,12 @@ export default function App() {
               type="button"
               disabled={authActionLoading}
               onClick={handleGoogleLogin}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-60"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-60"
             >
               <LogIn className="h-3.5 w-3.5 text-teal-800" aria-hidden="true" />
-              <span>{authActionLoading ? 'Menghubungkan...' : 'Masuk Google (Sinkron Cloud)'}</span>
+              <span>
+                {authActionLoading ? 'Menghubungkan...' : 'Masuk Google (Admin IT / Lembaga)'}
+              </span>
             </button>
           )}
 
@@ -787,7 +740,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setAuthModalOpen(true)}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-teal-700 bg-teal-50 px-2.5 py-1.5 text-xs font-medium text-teal-900 transition-colors hover:bg-teal-100"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-teal-700 bg-teal-50 px-2.5 py-2 text-xs font-medium text-teal-900 transition-colors hover:bg-teal-100"
             >
               <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Aktifkan Kode Lembaga</span>
@@ -808,13 +761,13 @@ export default function App() {
             </button>
           )}
 
-          {isKetua && (
+          {isAdminIt && (
             <>
               {!confirmReset ? (
                 <button
                   type="button"
                   onClick={() => setConfirmReset(true)}
-                  className="inline-flex items-center gap-1.5 text-xs text-slate-500 transition-colors hover:text-slate-900"
+                  className="inline-flex items-center gap-1.5 pt-0.5 text-xs text-slate-500 transition-colors hover:text-slate-900"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Reset ke Data Awal RAKOR</span>
@@ -862,10 +815,10 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-slate-50/70 text-slate-900">
       <div className="flex min-h-screen">
         {/* Desktop Sidebar */}
-        <aside className="no-print hidden w-64 shrink-0 border-r border-slate-200 bg-white lg:block">
+        <aside className="no-print hidden w-60 shrink-0 border-r border-slate-200/80 bg-white lg:block">
           <div className="sticky top-0 h-screen overflow-y-auto">{sidebarContent}</div>
         </aside>
 
@@ -894,7 +847,7 @@ export default function App() {
         {/* Main Workspace */}
         <div className="flex min-w-0 flex-1 flex-col">
           {/* Top Bar */}
-          <header className="no-print sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur-xs sm:px-6">
+          <header className="no-print sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-slate-200/80 bg-white/95 px-5 py-3.5 backdrop-blur-xs sm:px-8">
             <div className="flex min-w-0 items-center gap-3">
               <button
                 type="button"
@@ -906,13 +859,13 @@ export default function App() {
               </button>
 
               <div className="flex min-w-0 items-center gap-2 text-xs text-slate-500">
-                <span className="hidden font-medium text-slate-700 sm:inline whitespace-nowrap shrink-0">
+                <span className="hidden font-medium text-slate-600 sm:inline whitespace-nowrap shrink-0">
                   RAKOR 5 Desember 2026
                 </span>
                 <span className="hidden sm:inline" aria-hidden="true">
                   /
                 </span>
-                <span className="truncate font-medium text-slate-900">{currentBreadcrumb}</span>
+                <span className="truncate font-semibold text-slate-900">{currentBreadcrumb}</span>
               </div>
             </div>
 
@@ -929,7 +882,7 @@ export default function App() {
           </header>
 
           {/* Main Viewport */}
-          <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+          <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-7 sm:px-8 lg:px-10 lg:py-8">
             <input
               ref={fileInputRef}
               type="file"
@@ -980,7 +933,7 @@ export default function App() {
                 actionPlans={state.actionPlans}
                 supportRequests={state.supportRequests}
                 canEditInstitution={canEditInstitution(selectedInstitution)}
-                canResolveSupport={isKetua}
+                canResolveSupport={isAdminIt}
                 onSelectCell={handleSelectCell}
                 onUpdateInstitutionInfo={handleUpdateInstitutionInfo}
                 onAddActionPlan={handleAddActionPlan}
@@ -1000,7 +953,7 @@ export default function App() {
               <TimelineMonitoringView
                 stages={state.stages}
                 weeklyUpdates={state.weeklyUpdates}
-                canEditStages={isKetua}
+                canEditStages={isAdminIt}
                 allowedInstitutionForWeekly={editableScope}
                 onToggleDeliverable={handleToggleDeliverable}
                 onToggleStageCompleted={handleToggleStageCompleted}
@@ -1031,7 +984,7 @@ export default function App() {
         indicator={activeIndicator}
         institution={activeInstitution}
         canEditCell={activeCell ? canEditInstitution(activeCell.institutionId) : false}
-        canEditReviewerNote={isKetua}
+        canEditReviewerNote={isAdminIt}
         onClose={() => setActiveCellKey(null)}
         onSave={handleSaveCell}
       />

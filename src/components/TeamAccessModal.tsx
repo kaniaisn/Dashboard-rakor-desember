@@ -263,7 +263,7 @@ export function TeamAccessModal({ open, currentUid, onClose }: TeamAccessModalPr
                       onChange={(e) => handleRoleChange(m, e.target.value as MemberRole)}
                       className="rounded border border-slate-300 bg-white px-2 py-1 text-xs text-slate-800 disabled:opacity-60"
                     >
-                      <option value="ketua">Ketua Yayasan</option>
+                      <option value="ketua">Admin IT</option>
                       <option value="TKQ">Kepala TKQ</option>
                       <option value="SDIT">Kepala SDIT</option>
                       <option value="MDTU">Kepala MDTU</option>

@@ -48,24 +48,24 @@ export function ReportView({
   };
 
   return (
-    <div className="space-y-6">
-      <div className="no-print flex flex-col justify-between gap-4 border-b border-slate-200 pb-5 md:flex-row md:items-end">
+    <div className="space-y-8">
+      <div className="no-print flex flex-col justify-between gap-4 border-b border-slate-200/80 pb-6 md:flex-row md:items-end">
         <div>
           <p className="text-xs font-medium text-teal-800">
             V. Sistem Pelaporan kepada Ketua Yayasan
           </p>
-          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-slate-900">
+          <h1 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-slate-900">
             Laporan Tertulis Lembaga (Format Bagian I–VI)
           </h1>
-          <p className="mt-1 max-w-3xl text-sm text-slate-600">
+          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600">
             Masing-masing lembaga menyusun satu laporan tertulis tersendiri (bukan gabungan) dan
             diserahkan paling lambat 14 Desember 2026. Data di bawah tersinkron langsung dengan
             matriks pemantauan.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center gap-1 rounded-md bg-slate-100 p-1">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="inline-flex items-center gap-1 rounded-md border border-slate-200/80 bg-white p-1">
             {INSTITUTION_ORDER.map((id) => (
               <button
                 key={id}
@@ -73,7 +73,7 @@ export function ReportView({
                 onClick={() => setSelectedId(id)}
                 className={`rounded px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                   selectedId === id
-                    ? 'bg-white text-slate-900 shadow-xs'
+                    ? 'bg-slate-900 text-white'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >

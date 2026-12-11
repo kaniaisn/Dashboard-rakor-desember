@@ -157,23 +157,23 @@ export function InstitutionDetailView({
   }));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Institution Switcher Header */}
-      <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-5 lg:flex-row lg:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-slate-200/80 pb-6 lg:flex-row lg:items-end">
         <div>
           <p className="text-xs font-medium text-teal-800">
-            Lembar Kerja Kepala Lembaga · {info.headName}
+            Lembar Kerja Lembaga · {info.headName}
           </p>
-          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-slate-900">
+          <h1 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-slate-900">
             {info.fullName}
           </h1>
-          <p className="mt-1 max-w-3xl text-sm text-slate-600">
+          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600">
             Fokus SPMB 2027/2028: {info.focusSpmb}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 self-start">
-          <div className="inline-flex items-center gap-1 rounded-md bg-slate-100 p-1">
+        <div className="flex flex-wrap items-center gap-2.5 self-start">
+          <div className="inline-flex items-center gap-1 rounded-md border border-slate-200/80 bg-white p-1">
             {INSTITUTION_ORDER.map((id) => (
               <button
                 key={id}
@@ -181,7 +181,7 @@ export function InstitutionDetailView({
                 onClick={() => onSelectInstitution(id)}
                 className={`rounded px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                   selectedInstitution === id
-                    ? 'bg-white text-slate-900 shadow-xs'
+                    ? 'bg-slate-900 text-white'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -189,86 +189,77 @@ export function InstitutionDetailView({
               </button>
             ))}
           </div>
-        </div>
-      </div>
 
-      {/* Handover Bar for Kepala Lembaga -> Ketua Yayasan */}
-      <section className="flex flex-col justify-between gap-3 rounded-lg border border-slate-200 bg-white px-5 py-4 sm:flex-row sm:items-center">
-        <div className="text-xs text-slate-600">
-          <span className="font-semibold text-slate-900">Penyerahan ke Ketua Yayasan:</span>{' '}
-          Kepala {info.shortName} dapat melengkapi status indikator, evaluasi mutu, dan rencana
-          aksi di halaman ini, lalu mengunduh berkas laporan untuk diserahkan ke Ketua Yayasan.
-        </div>
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => onExportInstitutionJson(selectedInstitution)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
           >
-            <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Unduh Berkas {info.shortName} (.json)</span>
+            <FileDown className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+            <span>Berkas {info.shortName} (.json)</span>
           </button>
+
           <button
             type="button"
             onClick={() => onOpenReportForInstitution(selectedInstitution)}
             className="inline-flex items-center gap-1.5 rounded-md bg-teal-800 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-teal-900 whitespace-nowrap shrink-0"
           >
             <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Buka Laporan Siap Cetak</span>
+            <span>Laporan Siap Cetak</span>
           </button>
         </div>
-      </section>
+      </div>
 
       {/* 8 Indikator Pemantauan untuk Lembaga Ini */}
-      <section className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-          <div>
-            <h2 className="font-display text-base font-semibold text-slate-900">
-              Status 8 Indikator — {info.shortName}
-            </h2>
-            <p className="text-xs text-slate-500">
-              Klik baris indikator untuk memperbarui status, PIC, bukti, atau catatan Ketua Yayasan
-            </p>
-          </div>
+      <section className="overflow-hidden rounded-lg border border-slate-200/90 bg-white">
+        <div className="border-b border-slate-200/80 px-6 py-4">
+          <h2 className="font-display text-base font-semibold text-slate-900">
+            Status 8 Indikator — {info.shortName}
+          </h2>
+          <p className="mt-0.5 text-xs text-slate-500">
+            Klik baris mana saja untuk membaca bukti pelaksanaan dan memperbarui status
+          </p>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[780px] border-collapse text-left">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-600">
-                <th className="px-4 py-3 w-[24%]">Indikator</th>
-                <th className="px-4 py-3 w-[16%]">Status</th>
-                <th className="px-4 py-3 w-[34%]">Kondisi & Tindak Lanjut</th>
-                <th className="px-4 py-3 w-[14%]">PIC</th>
-                <th className="px-4 py-3 w-[12%] text-right">Tenggat</th>
+              <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-semibold text-slate-600">
+                <th className="w-[24%] px-5 py-3.5">Indikator</th>
+                <th className="w-[15%] px-5 py-3.5">Status</th>
+                <th className="w-[35%] px-5 py-3.5">Kondisi & Tindak Lanjut</th>
+                <th className="w-[14%] px-5 py-3.5">PIC</th>
+                <th className="w-[12%] px-5 py-3.5 text-right">Tenggat</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 text-xs">
+            <tbody className="divide-y divide-slate-200/80 text-[13px]">
               {instCells.map(({ indicator, cell }) => {
                 if (!cell) return null;
                 return (
                   <tr
                     key={indicator.id}
                     onClick={() => onSelectCell(selectedInstitution, indicator.id)}
-                    className="cursor-pointer transition-colors hover:bg-slate-50"
+                    className="cursor-pointer transition-colors hover:bg-slate-50/70"
                   >
-                    <td className="px-4 py-3.5 align-top">
-                      <span className="font-mono text-slate-400 mr-2 tabular-nums">
+                    <td className="px-5 py-4 align-top">
+                      <span className="mr-2 font-mono text-xs text-slate-400 tabular-nums">
                         {String(indicator.order).padStart(2, '0')}
                       </span>
                       <span className="font-medium text-slate-900">{indicator.label}</span>
                     </td>
-                    <td className="px-4 py-3.5 align-top">
+                    <td className="px-5 py-4 align-top">
                       <StatusIndicator status={cell.status} compact />
                     </td>
-                    <td className="px-4 py-3.5 align-top text-slate-700 leading-relaxed">
+                    <td className="px-5 py-4 align-top leading-relaxed text-slate-700">
                       <div>{cell.summary}</div>
-                      <div className="mt-1 text-slate-500">
+                      <div className="mt-1.5 text-xs text-slate-500">
                         Tindak lanjut: {cell.actionRequired}
                       </div>
                     </td>
-                    <td className="px-4 py-3.5 align-top font-medium text-slate-700">{cell.pic}</td>
-                    <td className="px-4 py-3.5 align-top text-right font-mono text-slate-600 tabular-nums">
+                    <td className="px-5 py-4 align-top text-xs font-medium text-slate-700">
+                      {cell.pic}
+                    </td>
+                    <td className="px-5 py-4 align-top text-right font-mono text-xs text-slate-600 tabular-nums">
                       {cell.deadline}
                     </td>
                   </tr>
@@ -280,15 +271,14 @@ export function InstitutionDetailView({
       </section>
 
       {/* Bagian II & III: Evaluasi Mutu & Identitas Laporan (Editable by Kepala Lembaga) */}
-      <section className="rounded-lg border border-slate-200 bg-white">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+      <section className="rounded-lg border border-slate-200/90 bg-white">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 px-6 py-4">
           <div>
             <h2 className="font-display text-base font-semibold text-slate-900">
               Identitas Pelapor & Evaluasi Mutu Lembaga (Bagian II–III)
             </h2>
-            <p className="text-xs text-slate-500">
-              Data ini otomatis mengisi kop laporan, kekuatan, tantangan, prioritas, dan keunggulan
-              SPMB
+            <p className="mt-0.5 text-xs text-slate-500">
+              Data ini mengisi kop laporan, kekuatan, tantangan, prioritas, dan keunggulan SPMB
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -420,21 +410,21 @@ export function InstitutionDetailView({
             </div>
           </form>
         ) : (
-          <div className="grid grid-cols-1 divide-y divide-slate-200 lg:grid-cols-2 lg:divide-x lg:divide-y-0">
-            <div className="p-5 space-y-4">
+          <div className="grid grid-cols-1 divide-y divide-slate-200/80 lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+            <div className="space-y-5 p-6">
               <div>
                 <div className="text-xs font-semibold text-slate-700">Tiga Kekuatan Utama</div>
-                <ol className="mt-1.5 list-decimal space-y-1.5 pl-4 text-xs leading-relaxed text-slate-700">
+                <ol className="mt-2 list-decimal space-y-2 pl-4 text-[13px] leading-relaxed text-slate-700">
                   {info.strengths.map((item, idx) => (
                     <li key={idx}>{item}</li>
                   ))}
                 </ol>
               </div>
-              <div className="border-t border-slate-100 pt-3">
+              <div className="border-t border-slate-100 pt-4">
                 <div className="text-xs font-semibold text-teal-800">
                   Tiga Keunggulan untuk SPMB TA 2027/2028
                 </div>
-                <ol className="mt-1.5 list-decimal space-y-1.5 pl-4 text-xs leading-relaxed text-slate-700">
+                <ol className="mt-2 list-decimal space-y-2 pl-4 text-[13px] leading-relaxed text-slate-700">
                   {info.advantagesForSpmb.map((item, idx) => (
                     <li key={idx}>{item}</li>
                   ))}
@@ -442,20 +432,20 @@ export function InstitutionDetailView({
               </div>
             </div>
 
-            <div className="p-5 space-y-4">
+            <div className="space-y-5 p-6">
               <div>
                 <div className="text-xs font-semibold text-slate-700">
                   Tiga Permasalahan atau Tantangan
                 </div>
-                <ol className="mt-1.5 list-decimal space-y-1.5 pl-4 text-xs leading-relaxed text-slate-700">
+                <ol className="mt-2 list-decimal space-y-2 pl-4 text-[13px] leading-relaxed text-slate-700">
                   {info.challenges.map((item, idx) => (
                     <li key={idx}>{item}</li>
                   ))}
                 </ol>
               </div>
-              <div className="border-t border-slate-100 pt-3">
+              <div className="border-t border-slate-100 pt-4">
                 <div className="text-xs font-semibold text-slate-700">Tiga Prioritas Perbaikan</div>
-                <ol className="mt-1.5 list-decimal space-y-1.5 pl-4 text-xs leading-relaxed text-slate-700">
+                <ol className="mt-2 list-decimal space-y-2 pl-4 text-[13px] leading-relaxed text-slate-700">
                   {info.priorities.map((item, idx) => (
                     <li key={idx}>{item}</li>
                   ))}
@@ -467,13 +457,13 @@ export function InstitutionDetailView({
       </section>
 
       {/* Bagian IV: Matriks Rencana Aksi Tindak Lanjut */}
-      <section className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+      <section className="overflow-hidden rounded-lg border border-slate-200/90 bg-white">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 px-6 py-4">
           <div>
             <h2 className="font-display text-base font-semibold text-slate-900">
               Rencana Aksi Tindak Lanjut ({instActions.length})
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-slate-500">
               Daftar program kerja nyata, PIC, tenggat waktu, dan indikator bukti penyelesaian
             </p>
           </div>
@@ -492,7 +482,7 @@ export function InstitutionDetailView({
         {showActionForm && (
           <form
             onSubmit={handleActionSubmit}
-            className="border-b border-slate-200 bg-slate-50 px-5 py-4"
+            className="border-b border-slate-200 bg-slate-50/70 px-6 py-4"
           >
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <input
@@ -501,7 +491,7 @@ export function InstitutionDetailView({
                 placeholder="Nama program / kegiatan..."
                 value={newAction.program}
                 onChange={(e) => setNewAction({ ...newAction, program: e.target.value })}
-                className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+                className="rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-teal-700 focus:outline-none"
               />
               <div className="grid grid-cols-2 gap-3">
                 <input
@@ -510,14 +500,14 @@ export function InstitutionDetailView({
                   placeholder="PIC (Penanggung jawab)..."
                   value={newAction.pic}
                   onChange={(e) => setNewAction({ ...newAction, pic: e.target.value })}
-                  className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+                  className="rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-teal-700 focus:outline-none"
                 />
                 <input
                   type="text"
                   placeholder="Tenggat (cth: 18 Des 2026)..."
                   value={newAction.deadline}
                   onChange={(e) => setNewAction({ ...newAction, deadline: e.target.value })}
-                  className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+                  className="rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-teal-700 focus:outline-none"
                 />
               </div>
               <input
@@ -525,14 +515,14 @@ export function InstitutionDetailView({
                 placeholder="Langkah nyata yang dilakukan..."
                 value={newAction.steps}
                 onChange={(e) => setNewAction({ ...newAction, steps: e.target.value })}
-                className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+                className="rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-teal-700 focus:outline-none"
               />
               <input
                 type="text"
                 placeholder="Indikator / bukti penyelesaian..."
                 value={newAction.evidenceTarget}
                 onChange={(e) => setNewAction({ ...newAction, evidenceTarget: e.target.value })}
-                className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+                className="rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-teal-700 focus:outline-none"
               />
             </div>
             <div className="mt-3 flex justify-end gap-2">
@@ -556,52 +546,55 @@ export function InstitutionDetailView({
         <div className="overflow-x-auto">
           <table className="w-full min-w-[780px] border-collapse text-left">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-600">
-                <th className="px-4 py-3 w-[24%]">Program / Kegiatan</th>
-                <th className="px-4 py-3 w-[28%]">Langkah Nyata</th>
-                <th className="px-4 py-3 w-[14%]">PIC</th>
-                <th className="px-4 py-3 w-[11%]">Tenggat</th>
-                <th className="px-4 py-3 w-[15%]">Status</th>
-                <th className="px-4 py-3 w-[8%] text-right">Aksi</th>
+              <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-semibold text-slate-600">
+                <th className="w-[24%] px-5 py-3.5">Program / Kegiatan</th>
+                <th className="w-[28%] px-5 py-3.5">Langkah Nyata</th>
+                <th className="w-[14%] px-5 py-3.5">PIC</th>
+                <th className="w-[11%] px-5 py-3.5">Tenggat</th>
+                <th className="w-[15%] px-5 py-3.5">Status</th>
+                <th className="w-[8%] px-5 py-3.5 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 text-xs">
+            <tbody className="divide-y divide-slate-200/80 text-[13px]">
               {instActions.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-slate-500">
+                  <td colSpan={6} className="px-5 py-10 text-center text-slate-500">
                     Belum ada rencana aksi tercatat untuk lembaga ini.
                   </td>
                 </tr>
               ) : (
                 instActions.map((plan) => (
-                  <tr key={plan.id} className="align-top hover:bg-slate-50/60">
-                    <td className="px-4 py-3 font-medium text-slate-900">
+                  <tr key={plan.id} className="align-top hover:bg-slate-50/50">
+                    <td className="px-5 py-4 font-medium text-slate-900">
                       <div>{plan.program}</div>
-                      <div className="mt-1 font-normal text-slate-500">
+                      <div className="mt-1.5 text-xs font-normal text-slate-500">
                         Bukti: {plan.evidenceTarget}
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-slate-700 leading-relaxed">{plan.steps}</td>
-                    <td className="px-4 py-3 font-medium text-slate-700">{plan.pic}</td>
-                    <td className="px-4 py-3 font-mono text-slate-600 tabular-nums">
+                    <td className="px-5 py-4 leading-relaxed text-slate-700">{plan.steps}</td>
+                    <td className="px-5 py-4 text-xs font-medium text-slate-700">{plan.pic}</td>
+                    <td className="px-5 py-4 font-mono text-xs text-slate-600 tabular-nums">
                       {plan.deadline}
                     </td>
-                    <td className="px-4 py-3">
-                      <select
-                        aria-label={`Ubah status ${plan.program}`}
-                        disabled={!canEditInstitution}
-                        value={plan.status}
-                        onChange={(e) =>
-                          onUpdateActionStatus(plan.id, e.target.value as IndicatorStatus)
-                        }
-                        className={`rounded-md border px-2 py-1 text-xs font-medium focus:outline-none disabled:cursor-not-allowed disabled:opacity-80 ${STATUS_META[plan.status].badgeBg} ${STATUS_META[plan.status].badgeText} ${STATUS_META[plan.status].badgeBorder}`}
-                      >
-                        <option value="hijau">Hijau · Selesai</option>
-                        <option value="kuning">Kuning · Berjalan</option>
-                        <option value="merah">Merah · Kendala</option>
-                      </select>
+                    <td className="px-5 py-4">
+                      {canEditInstitution ? (
+                        <select
+                          aria-label={`Ubah status ${plan.program}`}
+                          value={plan.status}
+                          onChange={(e) =>
+                            onUpdateActionStatus(plan.id, e.target.value as IndicatorStatus)
+                          }
+                          className={`rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium focus:border-teal-700 focus:outline-none ${STATUS_META[plan.status].badgeText}`}
+                        >
+                          <option value="hijau">Hijau · Selesai</option>
+                          <option value="kuning">Kuning · Berjalan</option>
+                          <option value="merah">Merah · Kendala</option>
+                        </select>
+                      ) : (
+                        <StatusIndicator status={plan.status} compact />
+                      )}
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-5 py-4 text-right">
                       {canEditInstitution && (
                         <button
                           type="button"
@@ -622,14 +615,14 @@ export function InstitutionDetailView({
       </section>
 
       {/* Bagian V: Kendala & Kebutuhan Dukungan Yayasan */}
-      <section className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+      <section className="overflow-hidden rounded-lg border border-slate-200/90 bg-white">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 px-6 py-4">
           <div>
             <h2 className="font-display text-base font-semibold text-slate-900">
               Kendala & Kebutuhan Dukungan Yayasan
             </h2>
-            <p className="text-xs text-slate-500">
-              Eskalasi kendala lembaga yang memerlukan keputusan atau fasilitasi Ketua Yayasan
+            <p className="mt-0.5 text-xs text-slate-500">
+              Eskalasi kendala lembaga yang memerlukan keputusan atau fasilitasi Yayasan
             </p>
           </div>
           {canEditInstitution && (
@@ -647,7 +640,7 @@ export function InstitutionDetailView({
         {showSupportForm && (
           <form
             onSubmit={handleSupportSubmit}
-            className="border-b border-slate-200 bg-slate-50 px-5 py-4"
+            className="border-b border-slate-200 bg-slate-50/70 px-6 py-4"
           >
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <input
@@ -656,14 +649,14 @@ export function InstitutionDetailView({
                 placeholder="Permasalahan / kendala..."
                 value={newSupport.issue}
                 onChange={(e) => setNewSupport({ ...newSupport, issue: e.target.value })}
-                className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+                className="rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-teal-700 focus:outline-none"
               />
               <input
                 type="text"
                 placeholder="Dampak terhadap layanan / pembelajaran..."
                 value={newSupport.impact}
                 onChange={(e) => setNewSupport({ ...newSupport, impact: e.target.value })}
-                className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+                className="rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-teal-700 focus:outline-none"
               />
               <input
                 type="text"
@@ -672,7 +665,7 @@ export function InstitutionDetailView({
                 onChange={(e) =>
                   setNewSupport({ ...newSupport, proposedSolution: e.target.value })
                 }
-                className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+                className="rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-teal-700 focus:outline-none"
               />
               <input
                 type="text"
@@ -682,7 +675,7 @@ export function InstitutionDetailView({
                 onChange={(e) =>
                   setNewSupport({ ...newSupport, foundationSupport: e.target.value })
                 }
-                className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+                className="rounded-md border border-slate-300 bg-white px-3 py-2 text-[13px] text-slate-900 focus:border-teal-700 focus:outline-none"
               />
             </div>
             <div className="mt-3 flex justify-end gap-2">
@@ -703,18 +696,18 @@ export function InstitutionDetailView({
           </form>
         )}
 
-        <div className="divide-y divide-slate-200">
+        <div className="divide-y divide-slate-200/80">
           {instSupports.length === 0 ? (
-            <div className="px-5 py-8 text-center text-xs text-slate-500">
+            <div className="px-6 py-10 text-center text-[13px] text-slate-500">
               Tidak ada kebutuhan dukungan yayasan yang tercatat untuk {info.shortName}.
             </div>
           ) : (
             instSupports.map((item) => (
               <div
                 key={item.id}
-                className="flex flex-col justify-between gap-4 px-5 py-4 sm:flex-row sm:items-start"
+                className="flex flex-col justify-between gap-4 px-6 py-5 sm:flex-row sm:items-start"
               >
-                <div className="space-y-1 text-xs">
+                <div className="space-y-1.5 text-[13px] leading-relaxed">
                   <div className="font-semibold text-slate-900">{item.issue}</div>
                   <div className="text-slate-600">
                     <span className="font-medium text-slate-700">Dampak:</span> {item.impact}
@@ -745,7 +738,7 @@ export function InstitutionDetailView({
                   ) : (
                     <>
                       <Circle className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                      <span>{canResolveSupport ? 'Tandai Selesai' : 'Menunggu Yayasan'}</span>
+                      <span>{canResolveSupport ? 'Tandai Selesai' : 'Menunggu Tindak Lanjut'}</span>
                     </>
                   )}
                 </button>

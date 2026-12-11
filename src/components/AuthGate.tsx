@@ -76,7 +76,7 @@ export function AuthGate({
           <div className="mt-5 space-y-4">
             <p className="text-xs leading-relaxed text-slate-600">
               Masuk dengan akun Google untuk mengakses dan memperbarui data pemantauan bersama
-              Ketua Yayasan dan Kepala Lembaga.
+              Admin IT dan Kepala Lembaga.
             </p>
 
             {authError && (
@@ -116,11 +116,11 @@ export function AuthGate({
                 required
                 value={inviteCode}
                 onChange={(e) => setInviteCode(e.target.value)}
-                placeholder="Masukkan kode dari Ketua Yayasan (cth: TKQ-2026)"
+                placeholder="Masukkan kode dari Admin IT (cth: TKQ-2026)"
                 className="mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-700"
               />
               <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500">
-                Minta Kode Akses Lembaga kepada Ketua Yayasan agar Anda dapat mengedit laporan
+                Minta Kode Akses Lembaga kepada Admin IT agar Anda dapat mengedit laporan
                 lembaga Anda (TKQ, SDIT, atau MDTU).
               </p>
             </div>

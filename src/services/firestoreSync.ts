@@ -84,7 +84,7 @@ export async function fetchCurrentMember(user: User): Promise<WorkspaceMember | 
       const profile = {
         uid: user.uid,
         email: clipRequired(user.email ?? '', 160, BOOTSTRAP_ADMIN_EMAIL),
-        displayName: clipRequired(user.displayName ?? '', 120, 'Ketua Yayasan'),
+        displayName: clipRequired(user.displayName ?? '', 120, 'Admin IT'),
         role: 'ketua' as MemberRole,
         inviteCode: 'ADMIN-BOOTSTRAP',
         createdAt: serverTimestamp(),
@@ -129,12 +129,12 @@ export async function redeemInviteCode(
 
     const invite = inviteSnap.data() as InviteCodeRecord;
     if (!invite.active) {
-      return { ok: false, message: 'Kode akses ini sudah dinonaktifkan oleh Ketua Yayasan.' };
+      return { ok: false, message: 'Kode akses ini sudah dinonaktifkan oleh Admin IT.' };
     }
     if (invite.role === 'ketua') {
       return {
         ok: false,
-        message: 'Kode Ketua Yayasan hanya dapat ditetapkan langsung oleh Admin.',
+        message: 'Kode Admin IT hanya dapat ditetapkan langsung oleh Admin.',
       };
     }
     if (invite.emailHint && invite.emailHint.toLowerCase() !== (user.email ?? '').toLowerCase()) {

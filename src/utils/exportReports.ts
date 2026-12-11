@@ -92,7 +92,7 @@ export function exportMatrixToCsv(state: MonitoringState): void {
       'PIC',
       'Tenggat',
       'Bukti Pelaksanaan',
-      'Catatan Ketua Yayasan',
+      'Catatan Penelaahan',
       'Pembaruan Terakhir',
     ])
   );
@@ -255,7 +255,7 @@ export async function exportMatrixToExcel(state: MonitoringState): Promise<void>
       { value: 'PIC', ...headerStyle },
       { value: 'Tenggat', ...headerStyle },
       { value: 'Bukti Pelaksanaan', ...headerStyle },
-      { value: 'Catatan Ketua Yayasan', ...headerStyle },
+      { value: 'Catatan Penelaahan', ...headerStyle },
     ],
   ];
 
