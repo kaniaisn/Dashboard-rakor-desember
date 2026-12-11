@@ -337,28 +337,28 @@ export function InstitutionDetailView({
       {/* Institution Switcher Header */}
       <div className="flex flex-col justify-between gap-4 border-b border-slate-200/80 pb-6 lg:flex-row lg:items-end">
         <div>
-          <p className="text-xs font-medium text-teal-800">
+          <p className="text-[13px] font-medium text-teal-800">
             Evaluasi, Rencana Aksi & Tambahan Laporan · {info.headName}
           </p>
-          <h1 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-slate-900">
+          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px]">
             {info.fullName}
           </h1>
-          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600">
-            Fokus SPMB 2027/2028: {info.focusSpmb}
+          <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-slate-600">
+            Fokus Penerimaan Murid Baru (SPMB 2027/2028): {info.focusSpmb}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 self-start">
-          <div className="inline-flex items-center gap-1 rounded-md border border-slate-200/80 bg-white p-1">
+          <div className="inline-flex items-center gap-1 rounded-lg border border-slate-200/80 bg-white p-1">
             {INSTITUTION_ORDER.map((id) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => onSelectInstitution(id)}
-                className={`rounded px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                className={`min-h-[38px] rounded-md px-4 py-1.5 text-[13.5px] font-semibold transition-colors whitespace-nowrap shrink-0 ${
                   selectedInstitution === id
                     ? 'bg-slate-900 text-white'
-                    : 'text-slate-600 hover:text-slate-900'
+                    : 'text-slate-700 hover:text-slate-900'
                 }`}
               >
                 {id}
@@ -366,52 +366,54 @@ export function InstitutionDetailView({
             ))}
           </div>
 
-          <button
-            type="button"
-            onClick={() => onExportInstitutionJson(selectedInstitution)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
-          >
-            <FileDown className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-            <span>Berkas {info.shortName} (.json)</span>
-          </button>
+          {canEditInstitution && (
+            <button
+              type="button"
+              onClick={() => onExportInstitutionJson(selectedInstitution)}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
+            >
+              <FileDown className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+              <span>Berkas {info.shortName} (.json)</span>
+            </button>
+          )}
 
           <button
             type="button"
             onClick={() => onOpenReportForInstitution(selectedInstitution)}
-            className="inline-flex items-center gap-1.5 rounded-md bg-teal-800 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-teal-900 whitespace-nowrap shrink-0"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-teal-800 px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-teal-900 whitespace-nowrap shrink-0"
           >
-            <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Laporan Siap Cetak</span>
+            <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
+            <span>Lihat Laporan Siap Cetak</span>
           </button>
         </div>
       </div>
 
       {/* Slim Indicator Summary Link (Avoids Duplicating the 8-Row Table) */}
       <section className="flex flex-col justify-between gap-3 rounded-lg border border-slate-200/90 bg-white px-6 py-4 sm:flex-row sm:items-center">
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-600">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13.5px] text-slate-700">
           <span className="font-semibold text-slate-900">
-            Ringkasan 8 Indikator {info.shortName}:
+            Ringkasan 8 Aspek {info.shortName}:
           </span>
           <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700 tabular-nums">
-            <span className="h-2 w-2 rounded-full bg-emerald-600" aria-hidden="true" />
-            {indicatorSummary.hijau} Hijau
+            <span className="h-2.5 w-2.5 rounded-full bg-emerald-600" aria-hidden="true" />
+            {indicatorSummary.hijau} Selesai
           </span>
           <span className="inline-flex items-center gap-1.5 font-medium text-amber-700 tabular-nums">
-            <span className="h-2 w-2 rounded-full bg-amber-500" aria-hidden="true" />
-            {indicatorSummary.kuning} Kuning
+            <span className="h-2.5 w-2.5 rounded-full bg-amber-500" aria-hidden="true" />
+            {indicatorSummary.kuning} Sedang Berjalan / Perlu Perhatian
           </span>
           <span className="inline-flex items-center gap-1.5 font-medium text-red-700 tabular-nums">
-            <span className="h-2 w-2 rounded-full bg-red-600" aria-hidden="true" />
-            {indicatorSummary.merah} Merah
+            <span className="h-2.5 w-2.5 rounded-full bg-red-600" aria-hidden="true" />
+            {indicatorSummary.merah} Kendala Serius
           </span>
         </div>
         <button
           type="button"
           onClick={onOpenIndicators}
-          className="inline-flex items-center gap-1.5 self-start text-xs font-medium text-teal-800 transition-colors hover:text-teal-950 sm:self-auto whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 self-start text-[13.5px] font-semibold text-teal-800 transition-colors hover:text-teal-950 sm:self-auto whitespace-nowrap shrink-0"
         >
-          <span>Lihat & Kelola 8 Indikator</span>
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Kembali ke Daftar 8 Aspek</span>
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </section>
 
@@ -573,20 +575,20 @@ export function InstitutionDetailView({
           </form>
         ) : (
           <div className="grid grid-cols-1 divide-y divide-slate-200/80 lg:grid-cols-2 lg:divide-x lg:divide-y-0">
-            <div className="space-y-5 p-6">
+            <div className="space-y-6 p-6">
               <div>
-                <div className="text-xs font-semibold text-slate-700">Kekuatan Utama</div>
-                <ol className="mt-2 list-decimal space-y-2 pl-4 text-[13px] leading-relaxed text-slate-700">
+                <div className="text-[13.5px] font-semibold text-slate-900">Kekuatan Utama</div>
+                <ol className="mt-2.5 list-decimal space-y-2.5 pl-5 text-[14.5px] leading-relaxed text-slate-700">
                   {info.strengths.map((item, idx) => (
                     <li key={idx}>{item}</li>
                   ))}
                 </ol>
               </div>
-              <div className="border-t border-slate-100 pt-4">
-                <div className="text-xs font-semibold text-teal-800">
-                  Keunggulan untuk SPMB TA 2027/2028
+              <div className="border-t border-slate-100 pt-5">
+                <div className="text-[13.5px] font-semibold text-teal-800">
+                  Keunggulan untuk Penerimaan Murid Baru (SPMB TA 2027/2028)
                 </div>
-                <ol className="mt-2 list-decimal space-y-2 pl-4 text-[13px] leading-relaxed text-slate-700">
+                <ol className="mt-2.5 list-decimal space-y-2.5 pl-5 text-[14.5px] leading-relaxed text-slate-700">
                   {info.advantagesForSpmb.map((item, idx) => (
                     <li key={idx}>{item}</li>
                   ))}
@@ -594,20 +596,22 @@ export function InstitutionDetailView({
               </div>
             </div>
 
-            <div className="space-y-5 p-6">
+            <div className="space-y-6 p-6">
               <div>
-                <div className="text-xs font-semibold text-slate-700">
+                <div className="text-[13.5px] font-semibold text-slate-900">
                   Permasalahan atau Tantangan
                 </div>
-                <ol className="mt-2 list-decimal space-y-2 pl-4 text-[13px] leading-relaxed text-slate-700">
+                <ol className="mt-2.5 list-decimal space-y-2.5 pl-5 text-[14.5px] leading-relaxed text-slate-700">
                   {info.challenges.map((item, idx) => (
                     <li key={idx}>{item}</li>
                   ))}
                 </ol>
               </div>
-              <div className="border-t border-slate-100 pt-4">
-                <div className="text-xs font-semibold text-slate-700">Prioritas Perbaikan</div>
-                <ol className="mt-2 list-decimal space-y-2 pl-4 text-[13px] leading-relaxed text-slate-700">
+              <div className="border-t border-slate-100 pt-5">
+                <div className="text-[13.5px] font-semibold text-slate-900">
+                  Prioritas Perbaikan
+                </div>
+                <ol className="mt-2.5 list-decimal space-y-2.5 pl-5 text-[14.5px] leading-relaxed text-slate-700">
                   {info.priorities.map((item, idx) => (
                     <li key={idx}>{item}</li>
                   ))}
@@ -716,34 +720,39 @@ export function InstitutionDetailView({
         <div className="overflow-x-auto">
           <table className="w-full min-w-[780px] border-collapse text-left">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-semibold text-slate-600">
+              <tr className="border-b border-slate-200 bg-slate-50/70 text-[13px] font-semibold text-slate-700">
                 <th className="w-[24%] px-5 py-3.5">Program / Kegiatan</th>
-                <th className="w-[27%] px-5 py-3.5">Langkah Nyata</th>
-                <th className="w-[14%] px-5 py-3.5">PIC</th>
-                <th className="w-[11%] px-5 py-3.5">Tenggat</th>
-                <th className="w-[14%] px-5 py-3.5">Status</th>
-                <th className="w-[10%] px-5 py-3.5 text-right">Aksi</th>
+                <th className="w-[28%] px-5 py-3.5">Langkah Nyata</th>
+                <th className="w-[16%] px-5 py-3.5">Penanggung Jawab</th>
+                <th className="w-[14%] px-5 py-3.5">Batas Waktu</th>
+                <th className="w-[18%] px-5 py-3.5">Status</th>
+                {canEditInstitution && <th className="w-[10%] px-5 py-3.5 text-right">Aksi</th>}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200/80 text-[13px]">
+            <tbody className="divide-y divide-slate-200/80 text-[14px]">
               {instActions.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-10 text-center text-slate-500">
+                  <td
+                    colSpan={canEditInstitution ? 6 : 5}
+                    className="px-5 py-10 text-center text-slate-500"
+                  >
                     Belum ada rencana aksi tercatat untuk lembaga ini.
                   </td>
                 </tr>
               ) : (
                 instActions.map((plan) => (
                   <tr key={plan.id} className="align-top hover:bg-slate-50/50">
-                    <td className="px-5 py-4 font-medium text-slate-900">
+                    <td className="px-5 py-4 font-semibold text-slate-900">
                       <div>{plan.program}</div>
-                      <div className="mt-1.5 text-xs font-normal text-slate-500">
-                        Bukti: {plan.evidenceTarget}
+                      <div className="mt-1.5 text-[13px] font-normal text-slate-600">
+                        Bukti target: {plan.evidenceTarget}
                       </div>
                     </td>
                     <td className="px-5 py-4 leading-relaxed text-slate-700">{plan.steps}</td>
-                    <td className="px-5 py-4 text-xs font-medium text-slate-700">{plan.pic}</td>
-                    <td className="px-5 py-4 font-mono text-xs text-slate-600 tabular-nums">
+                    <td className="px-5 py-4 text-[13.5px] font-medium text-slate-800">
+                      {plan.pic}
+                    </td>
+                    <td className="px-5 py-4 font-mono text-[13px] text-slate-700 tabular-nums">
                       {plan.deadline}
                     </td>
                     <td className="px-5 py-4">
@@ -757,15 +766,15 @@ export function InstitutionDetailView({
                           className={`rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium focus:border-teal-700 focus:outline-none ${STATUS_META[plan.status].badgeText}`}
                         >
                           <option value="hijau">Hijau · Selesai</option>
-                          <option value="kuning">Kuning · Berjalan</option>
+                          <option value="kuning">Kuning · Sedang Berjalan</option>
                           <option value="merah">Merah · Kendala</option>
                         </select>
                       ) : (
                         <StatusIndicator status={plan.status} compact />
                       )}
                     </td>
-                    <td className="px-5 py-4 text-right">
-                      {canEditInstitution && (
+                    {canEditInstitution && (
+                      <td className="px-5 py-4 text-right">
                         <div className="inline-flex items-center gap-1">
                           <button
                             type="button"
@@ -784,8 +793,8 @@ export function InstitutionDetailView({
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         </div>
-                      )}
-                    </td>
+                      </td>
+                    )}
                   </tr>
                 ))
               )}
@@ -884,7 +893,7 @@ export function InstitutionDetailView({
 
         <div className="divide-y divide-slate-200/80">
           {instSupports.length === 0 ? (
-            <div className="px-6 py-10 text-center text-[13px] text-slate-500">
+            <div className="px-6 py-10 text-center text-sm text-slate-500">
               Tidak ada kebutuhan dukungan yayasan yang tercatat untuk {info.shortName}.
             </div>
           ) : (
@@ -893,42 +902,62 @@ export function InstitutionDetailView({
                 key={item.id}
                 className="flex flex-col justify-between gap-4 px-6 py-5 sm:flex-row sm:items-start"
               >
-                <div className="space-y-1.5 text-[13px] leading-relaxed">
+                <div className="space-y-2 text-[14.5px] leading-relaxed">
                   <div className="font-semibold text-slate-900">{item.issue}</div>
-                  <div className="text-slate-600">
-                    <span className="font-medium text-slate-700">Dampak:</span> {item.impact}
+                  <div className="text-slate-700">
+                    <span className="font-semibold text-slate-800">Dampak:</span> {item.impact}
                   </div>
-                  <div className="text-slate-600">
-                    <span className="font-medium text-slate-700">Usulan solusi:</span>{' '}
+                  <div className="text-slate-700">
+                    <span className="font-semibold text-slate-800">Usulan solusi:</span>{' '}
                     {item.proposedSolution}
                   </div>
-                  <div className="text-teal-800">
-                    <span className="font-medium">Dukungan yayasan:</span> {item.foundationSupport}
+                  <div className="text-teal-900">
+                    <span className="font-semibold">Dukungan yayasan yang diharapkan:</span>{' '}
+                    {item.foundationSupport}
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    disabled={!canResolveSupport}
-                    onClick={() => onToggleSupportResolved(item.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 disabled:cursor-not-allowed disabled:opacity-75 ${
-                      item.resolved
-                        ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                        : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
-                    }`}
-                  >
-                    {item.resolved ? (
-                      <>
-                        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Sudah Ditindaklanjuti</span>
-                      </>
-                    ) : (
-                      <>
-                        <Circle className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                        <span>{canResolveSupport ? 'Tandai Selesai' : 'Menunggu Tindak Lanjut'}</span>
-                      </>
-                    )}
-                  </button>
+                  {canResolveSupport ? (
+                    <button
+                      type="button"
+                      onClick={() => onToggleSupportResolved(item.id)}
+                      className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                        item.resolved
+                          ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                          : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      {item.resolved ? (
+                        <>
+                          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Sudah Ditindaklanjuti</span>
+                        </>
+                      ) : (
+                        <>
+                          <Circle className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                          <span>Tandai Selesai</span>
+                        </>
+                      )}
+                    </button>
+                  ) : (
+                    <span
+                      className={`inline-flex items-center gap-1.5 text-[13px] font-semibold whitespace-nowrap shrink-0 ${
+                        item.resolved ? 'text-emerald-700' : 'text-amber-700'
+                      }`}
+                    >
+                      {item.resolved ? (
+                        <>
+                          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                          <span>Sudah Ditindaklanjuti</span>
+                        </>
+                      ) : (
+                        <>
+                          <Circle className="h-4 w-4 text-amber-500" aria-hidden="true" />
+                          <span>Menunggu Tindak Lanjut</span>
+                        </>
+                      )}
+                    </span>
+                  )}
 
                   {canEditInstitution && (
                     <>
@@ -1038,14 +1067,14 @@ export function InstitutionDetailView({
                 key={note.id}
                 className="flex flex-col justify-between gap-4 px-6 py-5 sm:flex-row sm:items-start"
               >
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[13.5px] font-semibold text-slate-900">{note.title}</span>
-                    <span className="font-mono text-[11px] text-slate-400 tabular-nums">
+                    <span className="text-[15px] font-semibold text-slate-900">{note.title}</span>
+                    <span className="font-mono text-xs text-slate-400 tabular-nums">
                       · {note.updatedAt}
                     </span>
                   </div>
-                  <p className="whitespace-pre-line text-[13px] leading-relaxed text-slate-700">
+                  <p className="whitespace-pre-line text-[14px] leading-relaxed text-slate-700">
                     {note.content}
                   </p>
                 </div>

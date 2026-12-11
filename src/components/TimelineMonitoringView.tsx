@@ -100,30 +100,35 @@ export function TimelineMonitoringView({
                       {doneCount}/{stage.deliverables.length} item selesai
                     </span>
                   </div>
-                  <h2 className="mt-1.5 font-display text-base font-semibold text-slate-900">
+                  <h2 className="mt-1.5 font-display text-lg font-semibold text-slate-900">
                     {stage.title}
                   </h2>
-                  <p className="mt-1 text-[13px] leading-relaxed text-slate-600">
+                  <p className="mt-1 text-[14px] leading-relaxed text-slate-600">
                     {stage.description}
                   </p>
                 </div>
 
-                <button
-                  type="button"
-                  disabled={!canEditStages}
-                  onClick={() => onToggleStageCompleted(stage.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 disabled:cursor-not-allowed disabled:opacity-75 ${
-                    stage.completed
-                      ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
-                  }`}
-                >
-                  {stage.completed
-                    ? 'Tahap Selesai'
-                    : canEditStages
-                      ? 'Tandai Selesai'
-                      : 'Menunggu Admin IT'}
-                </button>
+                {canEditStages ? (
+                  <button
+                    type="button"
+                    onClick={() => onToggleStageCompleted(stage.id)}
+                    className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                      stage.completed
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                        : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    {stage.completed ? 'Tahap Selesai' : 'Tandai Selesai'}
+                  </button>
+                ) : (
+                  <span
+                    className={`text-[13px] font-semibold whitespace-nowrap shrink-0 ${
+                      stage.completed ? 'text-emerald-700' : 'text-amber-700'
+                    }`}
+                  >
+                    {stage.completed ? 'Sudah Selesai' : 'Sedang Berjalan'}
+                  </span>
+                )}
               </div>
 
               <div className="mt-4 divide-y divide-slate-100 border-t border-slate-100 pt-2">
@@ -140,7 +145,13 @@ export function TimelineMonitoringView({
                     ) : (
                       <Square className="h-4 w-4 shrink-0 text-slate-400" />
                     )}
-                    <span className={deliv.done ? 'text-slate-500 line-through' : 'text-slate-800'}>
+                    <span
+                      className={
+                        deliv.done
+                          ? 'text-[14px] text-slate-500 line-through'
+                          : 'text-[14px] text-slate-800'
+                      }
+                    >
                       {deliv.label}
                     </span>
                   </button>
@@ -153,20 +164,14 @@ export function TimelineMonitoringView({
 
       {/* Weekly Monitoring Log */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="rounded-lg border border-slate-200/90 bg-white p-6 lg:col-span-5">
-          <h2 className="font-display text-base font-semibold text-slate-900">
-            Catat Laporan Progres Mingguan
-          </h2>
-          <p className="mt-0.5 text-xs text-slate-500">
-            Kepala lembaga menyampaikan progres, kendala, dan kebutuhan dukungan
-          </p>
-
-          {allowedInstitutionForWeekly === 'NONE' ? (
-            <div className="mt-4 rounded-md border border-slate-200 bg-slate-50/70 p-4 text-[13px] leading-relaxed text-slate-600">
-              Mode pemantauan langsung (hanya baca). Masuk dengan akun Google Kepala Lembaga atau
-              Admin IT melalui bilah samping untuk menambahkan laporan progres mingguan.
-            </div>
-          ) : (
+        {allowedInstitutionForWeekly !== 'NONE' && (
+          <div className="rounded-lg border border-slate-200/90 bg-white p-6 lg:col-span-5">
+            <h2 className="font-display text-base font-semibold text-slate-900">
+              Catat Laporan Progres Mingguan
+            </h2>
+            <p className="mt-0.5 text-xs text-slate-500">
+              Kepala sekolah / lembaga menyampaikan progres, kendala, dan kebutuhan dukungan
+            </p>
             <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -243,21 +248,25 @@ export function TimelineMonitoringView({
                 <span>Tambahkan ke Log Mingguan</span>
               </button>
             </form>
-          )}
-        </div>
+          </div>
+        )}
 
-        <div className="rounded-lg border border-slate-200/90 bg-white p-6 lg:col-span-7">
+        <div
+          className={`rounded-lg border border-slate-200/90 bg-white p-6 ${
+            allowedInstitutionForWeekly !== 'NONE' ? 'lg:col-span-7' : 'lg:col-span-12'
+          }`}
+        >
           <h2 className="font-display text-base font-semibold text-slate-900">
-            Riwayat Monitoring Mingguan ({weeklyUpdates.length})
+            Catatan Progres Mingguan Lembaga ({weeklyUpdates.length})
           </h2>
-          <p className="mt-0.5 text-xs text-slate-500">
-            Catatan laporan progres dari kepala lembaga yang terpantau secara real-time
+          <p className="mt-0.5 text-[13px] text-slate-600">
+            Laporan perkembangan terbaru dari masing-masing lembaga yang terpantau dari jarak jauh
           </p>
 
           <div className="mt-4 divide-y divide-slate-200/80">
             {weeklyUpdates.map((item) => (
-              <article key={item.id} className="py-4 first:pt-1 last:pb-1">
-                <div className="flex flex-wrap items-center gap-2 text-xs">
+              <article key={item.id} className="py-5 first:pt-2 last:pb-2">
+                <div className="flex flex-wrap items-center gap-2 text-[13px]">
                   <span className="font-semibold text-teal-800">{item.institutionId}</span>
                   <span aria-hidden="true" className="text-slate-300">
                     ·
@@ -268,9 +277,9 @@ export function TimelineMonitoringView({
                   </span>
                   <span className="font-mono text-slate-500 tabular-nums">{item.date}</span>
                 </div>
-                <p className="mt-2 text-[13px] leading-relaxed text-slate-800">{item.progress}</p>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
-                  <span className="font-medium text-slate-600">Kendala / Catatan:</span>{' '}
+                <p className="mt-2 text-[14.5px] leading-relaxed text-slate-900">{item.progress}</p>
+                <p className="mt-1.5 text-[13.5px] leading-relaxed text-slate-600">
+                  <span className="font-semibold text-slate-700">Kendala / Catatan:</span>{' '}
                   {item.blocker}
                 </p>
               </article>

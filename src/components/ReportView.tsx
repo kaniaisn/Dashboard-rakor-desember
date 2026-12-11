@@ -18,6 +18,7 @@ interface ReportViewProps {
   actionPlans: ActionPlanItem[];
   supportRequests: SupportRequestItem[];
   additionalNotes: AdditionalNoteItem[];
+  showTechnicalExports?: boolean;
   onExportCsv: () => void;
   onExportInstitutionJson: (id: InstitutionId) => void;
 }
@@ -31,6 +32,7 @@ export function ReportView({
   actionPlans,
   supportRequests,
   additionalNotes,
+  showTechnicalExports = false,
   onExportCsv,
   onExportInstitutionJson,
 }: ReportViewProps) {
@@ -55,30 +57,29 @@ export function ReportView({
     <div className="space-y-8">
       <div className="no-print flex flex-col justify-between gap-4 border-b border-slate-200/80 pb-6 md:flex-row md:items-end">
         <div>
-          <p className="text-xs font-medium text-teal-800">
-            V. Sistem Pelaporan kepada Ketua Yayasan
+          <p className="text-[13px] font-medium text-teal-800">
+            Laporan Resmi Siap Cetak · {inst.fullName}
           </p>
-          <h1 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-slate-900">
-            Laporan Tertulis Lembaga (Format Bagian I–VI)
+          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px]">
+            Laporan Tertulis Lembaga
           </h1>
-          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600">
-            Masing-masing lembaga menyusun satu laporan tertulis tersendiri (bukan gabungan) dan
-            diserahkan paling lambat 14 Desember 2026. Data di bawah tersinkron langsung dengan
-            matriks pemantauan.
+          <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-slate-600">
+            Pilih lembaga di sebelah kanan untuk membaca versi surat laporan lengkap atau mencetak
+            ke PDF.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="inline-flex items-center gap-1 rounded-md border border-slate-200/80 bg-white p-1">
+          <div className="inline-flex items-center gap-1 rounded-lg border border-slate-200/80 bg-white p-1">
             {INSTITUTION_ORDER.map((id) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => setSelectedId(id)}
-                className={`rounded px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                className={`min-h-[38px] rounded-md px-4 py-1.5 text-[13.5px] font-semibold transition-colors whitespace-nowrap shrink-0 ${
                   selectedId === id
                     ? 'bg-slate-900 text-white'
-                    : 'text-slate-600 hover:text-slate-900'
+                    : 'text-slate-700 hover:text-slate-900'
                 }`}
               >
                 {id}
@@ -86,30 +87,34 @@ export function ReportView({
             ))}
           </div>
 
-          <button
-            type="button"
-            onClick={() => onExportInstitutionJson(selectedId)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
-          >
-            <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Unduh Berkas {selectedId} (.json)</span>
-          </button>
+          {showTechnicalExports && (
+            <>
+              <button
+                type="button"
+                onClick={() => onExportInstitutionJson(selectedId)}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
+              >
+                <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Unduh Berkas {selectedId} (.json)</span>
+              </button>
 
-          <button
-            type="button"
-            onClick={onExportCsv}
-            className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
-          >
-            <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>CSV Matriks</span>
-          </button>
+              <button
+                type="button"
+                onClick={onExportCsv}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>CSV Matriks</span>
+              </button>
+            </>
+          )}
 
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-md bg-teal-800 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-teal-900 whitespace-nowrap shrink-0"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-teal-800 px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-teal-900 whitespace-nowrap shrink-0"
           >
-            <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+            <Printer className="h-4 w-4" aria-hidden="true" />
             <span>Cetak / Simpan PDF</span>
           </button>
         </div>

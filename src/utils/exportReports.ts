@@ -10,7 +10,7 @@ const STATUS_STYLE: Record<
   { bg: string; text: string; label: string }
 > = {
   hijau: { bg: '#DCFCE7', text: '#166534', label: 'HIJAU (Selesai / Sesuai Target)' },
-  kuning: { bg: '#FEF3C7', text: '#92400E', label: 'KUNING (Berjalan / Perlu Perhatian)' },
+  kuning: { bg: '#FEF3C7', text: '#92400E', label: 'KUNING (Sedang Berjalan / Perlu Perhatian)' },
   merah: { bg: '#FEE2E2', text: '#991B1B', label: 'MERAH (Belum Berjalan / Kendala Serius)' },
 };
 

@@ -92,13 +92,13 @@ export function GuidelinesView() {
   return (
     <div className="space-y-8">
       <div className="border-b border-slate-200/80 pb-6">
-        <p className="text-xs font-medium text-teal-800">
-          Acuan Strategis RAKOR 5 Desember 2026
+        <p className="text-[13px] font-medium text-teal-800">
+          Acuan Pemantauan RAKOR 5 Desember 2026
         </p>
-        <h1 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-slate-900">
+        <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px]">
           Panduan Mutu, Budaya Kerja & Persiapan SPMB 2027/2028
         </h1>
-        <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600">
+        <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-slate-600">
           Tema besar YALESEN: Membangun Kepercayaan, Menguatkan Kualitas, Menjaga Keberlanjutan —
           dengan landasan visi Bermanfaat, Profesional, dan Berkelanjutan.
         </p>
@@ -110,7 +110,7 @@ export function GuidelinesView() {
           <h2 className="font-display text-base font-semibold text-slate-900">
             Tiga Prinsip Tata Kelola Mandiri
           </h2>
-          <ol className="mt-4 list-decimal space-y-3 pl-4 text-[13px] leading-relaxed text-slate-700">
+          <ol className="mt-4 list-decimal space-y-3 pl-5 text-[14px] leading-relaxed text-slate-700">
             <li>
               <span className="font-semibold text-slate-900">Kepemimpinan Kepala Lembaga:</span>{' '}
               Kepala lembaga harus mampu memimpin rapat evaluasi tanpa menunggu kehadiran fisik
@@ -123,8 +123,8 @@ export function GuidelinesView() {
             </li>
             <li>
               <span className="font-semibold text-slate-900">Pemantauan Berbasis Bukti:</span>{' '}
-              Ketua Yayasan memantau melalui laporan tertulis (14 Des), matriks indikator, dan bukti
-              pelaksanaan dari jarak jauh.
+              Ketua Yayasan memantau melalui laporan tertulis (14 Des), ringkasan indikator, dan
+              bukti pelaksanaan dari jarak jauh.
             </li>
           </ol>
         </section>
@@ -133,17 +133,17 @@ export function GuidelinesView() {
           <h2 className="font-display text-base font-semibold text-slate-900">
             Tiga Pertanyaan Budaya Kerja YALESEN
           </h2>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-[13px] text-slate-500">
             Dari Rapat Menjadi Aksi. Dari Aksi Menjadi Hasil.
           </p>
-          <ol className="mt-4 list-decimal space-y-3 pl-4 text-[13px] leading-relaxed text-slate-700">
+          <ol className="mt-4 list-decimal space-y-3 pl-5 text-[14.5px] leading-relaxed text-slate-700">
             <li className="font-medium text-slate-900">Apa yang sudah kita kerjakan?</li>
             <li className="font-medium text-slate-900">Apa bukti hasil pekerjaan kita?</li>
             <li className="font-medium text-slate-900">Apa yang harus kita perbaiki berikutnya?</li>
           </ol>
-          <div className="mt-5 border-t border-slate-100 pt-3.5 text-xs text-slate-600">
+          <div className="mt-5 border-t border-slate-100 pt-3.5 text-[13px] text-slate-600">
             Empat pilar SPMB TA 2027/2028:{' '}
-            <span className="font-medium text-slate-900">
+            <span className="font-semibold text-slate-900">
               Kepercayaan · Kualitas · Keunggulan · Sinergi
             </span>
           </div>
@@ -155,11 +155,11 @@ export function GuidelinesView() {
         <h2 className="font-display text-base font-semibold text-slate-900">
           6 Pokok Arahan Ketua Yayasan untuk Rapat Bulanan Lembaga
         </h2>
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-1 text-[13px] text-slate-500">
           Fokus pembahasan yang wajib dievaluasi bersama seluruh guru dan pegawai (tidak sekadar
           banyaknya rencana, tetapi kesungguhan menghasilkan perubahan nyata)
         </p>
-        <ol className="mt-4 grid grid-cols-1 gap-x-8 gap-y-2.5 list-decimal pl-5 text-[13px] leading-relaxed text-slate-700 md:grid-cols-2">
+        <ol className="mt-4 grid grid-cols-1 gap-x-8 gap-y-3 list-decimal pl-5 text-[14px] leading-relaxed text-slate-700 md:grid-cols-2">
           <li>
             Mengevaluasi seluruh keputusan dan tindak lanjut RAKOR November (selesai, masih
             berjalan, maupun belum dilaksanakan).
@@ -181,8 +181,8 @@ export function GuidelinesView() {
             SPMB TA 2027/2028.
           </li>
           <li>
-            Menyusun rencana aksi nyata lengkap dengan penanggung jawab (PIC), target hasil, dan
-            tenggat waktu.
+            Menyusun rencana aksi nyata lengkap dengan penanggung jawab, target hasil, dan batas
+            waktu.
           </li>
         </ol>
       </section>
@@ -193,16 +193,16 @@ export function GuidelinesView() {
           <h2 className="font-display text-base font-semibold text-slate-900">
             Program Bersama Tiga Lembaga (Persiapan SPMB 2027/2028)
           </h2>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <p className="mt-0.5 text-[13px] text-slate-500">
             Delapan langkah konkret peningkatan mutu layanan harian sebagai fondasi kepercayaan
             masyarakat
           </p>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[700px] border-collapse text-left text-[13px]">
+          <table className="w-full min-w-[700px] border-collapse text-left text-[14px]">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-semibold text-slate-600">
+              <tr className="border-b border-slate-200 bg-slate-50/70 text-[13px] font-semibold text-slate-700">
                 <th className="w-14 px-5 py-3.5 text-center">No</th>
                 <th className="w-[24%] px-5 py-3.5">Program</th>
                 <th className="w-[44%] px-5 py-3.5">Langkah Nyata</th>
@@ -212,10 +212,10 @@ export function GuidelinesView() {
             <tbody className="divide-y divide-slate-200/80">
               {SHARED_PROGRAMS.map((item) => (
                 <tr key={item.no} className="hover:bg-slate-50/50">
-                  <td className="px-5 py-4 text-center font-mono text-xs text-slate-500 tabular-nums">
+                  <td className="px-5 py-4 text-center font-mono text-[13px] text-slate-500 tabular-nums">
                     {item.no}
                   </td>
-                  <td className="px-5 py-4 font-medium text-slate-900">{item.program}</td>
+                  <td className="px-5 py-4 font-semibold text-slate-900">{item.program}</td>
                   <td className="px-5 py-4 leading-relaxed text-slate-700">{item.step}</td>
                   <td className="px-5 py-4 font-medium text-teal-800">{item.output}</td>
                 </tr>
@@ -229,9 +229,9 @@ export function GuidelinesView() {
       <section className="overflow-hidden rounded-lg border border-slate-200/90 bg-white">
         <div className="border-b border-slate-200/80 px-6 py-4">
           <h2 className="font-display text-base font-semibold text-slate-900">
-            Matriks Tindak Lanjut Berdasarkan Jabatan
+            Pembagian Tugas Berdasarkan Jabatan
           </h2>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <p className="mt-0.5 text-[13px] text-slate-500">
             Pembagian fungsi kerja tindak lanjut di seluruh unsur YALESEN
           </p>
         </div>
@@ -239,7 +239,7 @@ export function GuidelinesView() {
           {ROLE_TASKS.map((item) => (
             <div
               key={item.role}
-              className="grid grid-cols-1 gap-2 px-6 py-4 text-[13px] leading-relaxed sm:grid-cols-12"
+              className="grid grid-cols-1 gap-2 px-6 py-4 text-[14px] leading-relaxed sm:grid-cols-12"
             >
               <div className="font-semibold text-slate-900 sm:col-span-3">{item.role}</div>
               <div className="text-slate-700 sm:col-span-9">{item.task}</div>

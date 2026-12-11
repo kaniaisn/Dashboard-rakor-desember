@@ -22,7 +22,7 @@ export const STATUS_META = {
   },
   kuning: {
     label: 'Kuning',
-    shortText: 'Berjalan / Perlu Perhatian',
+    shortText: 'Sedang Berjalan / Perlu Perhatian',
     description: 'Sedang berjalan, memerlukan perhatian dan pengawalan.',
     badgeBg: 'bg-amber-50',
     badgeText: 'text-amber-800',

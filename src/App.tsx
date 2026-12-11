@@ -59,11 +59,11 @@ import { CellInspectorDrawer } from './components/CellInspectorDrawer';
 type NavTab = 'matrix' | 'institution' | 'timeline' | 'report' | 'guidelines';
 
 const NAV_ITEMS: { id: NavTab; label: string; icon: typeof LayoutGrid }[] = [
-  { id: 'matrix', label: 'Pantauan Lembaga', icon: LayoutGrid },
+  { id: 'matrix', label: 'Ringkasan Lembaga', icon: LayoutGrid },
   { id: 'institution', label: 'Evaluasi & Rencana Aksi', icon: Building2 },
-  { id: 'timeline', label: 'Alur & Progres', icon: CalendarCheck },
-  { id: 'report', label: 'Laporan Tertulis', icon: FileSpreadsheet },
-  { id: 'guidelines', label: 'Panduan & SPMB', icon: BookOpen },
+  { id: 'timeline', label: 'Jadwal & Progres', icon: CalendarCheck },
+  { id: 'report', label: 'Laporan Siap Cetak', icon: FileSpreadsheet },
+  { id: 'guidelines', label: 'Panduan Yayasan', icon: BookOpen },
 ];
 
 const INSTITUTION_IDS: InstitutionId[] = ['TKQ', 'SDIT', 'MDTU'];
@@ -255,7 +255,7 @@ export default function App() {
   };
 
   const roleLabel = !user
-    ? 'Pemantauan Jarak Jauh · Tanpa Login'
+    ? 'Mode Baca · Tidak Perlu Login'
     : !member
       ? 'Akun Google Belum Diaktivasi'
       : member.role === 'ketua'
@@ -864,15 +864,15 @@ export default function App() {
   const currentBreadcrumb = (() => {
     switch (activeTab) {
       case 'matrix':
-        return `Pantauan Lembaga / ${selectedInstitution}`;
+        return `Ringkasan Lembaga / ${selectedInstitution}`;
       case 'institution':
         return `Evaluasi & Rencana Aksi / ${selectedInstitution}`;
       case 'timeline':
-        return 'Alur & Progres Mingguan';
+        return 'Jadwal & Progres Mingguan';
       case 'report':
-        return `Laporan Tertulis / ${selectedInstitution}`;
+        return `Laporan Siap Cetak / ${selectedInstitution}`;
       case 'guidelines':
-        return 'Panduan & Target SPMB';
+        return 'Panduan Yayasan';
     }
   })();
 
@@ -888,7 +888,7 @@ export default function App() {
         </div>
 
         {/* Navigation */}
-        <nav className="space-y-1 px-3 py-5" aria-label="Menu utama">
+        <nav className="space-y-1.5 px-3 py-5" aria-label="Menu utama">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -900,10 +900,10 @@ export default function App() {
                   setActiveTab(item.id);
                   setMobileMenuOpen(false);
                 }}
-                className={`flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-[13px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+                className={`flex min-h-[42px] w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-[14px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                   active
-                    ? 'bg-teal-50/80 text-teal-900'
-                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                    ? 'bg-teal-50/90 text-teal-950 font-semibold'
+                    : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900'
                 }`}
               >
                 <Icon
@@ -937,14 +937,14 @@ export default function App() {
 
       {/* Footer Utility: Identity, Optional Cloud Sync & Reset */}
       <div className="border-t border-slate-200/80 px-5 py-4">
-        <div className="truncate text-xs font-semibold text-slate-900">
+        <div className="truncate text-[13px] font-semibold text-slate-900">
           {member
             ? member.role === 'ketua' && member.displayName === 'Ketua Yayasan'
               ? 'Admin IT'
               : member.displayName
-            : user?.displayName ?? 'Ketua Yayasan (Yati Supriati)'}
+            : user?.displayName ?? 'Ibu Ketua Yayasan'}
         </div>
-        <div className="mt-0.5 text-[11px] font-medium text-teal-800">{roleLabel}</div>
+        <div className="mt-0.5 text-xs font-medium text-teal-800">{roleLabel}</div>
         {user?.email && <div className="mt-0.5 truncate text-[11px] text-slate-500">{user.email}</div>}
 
         <div className="mt-3 space-y-2 border-t border-slate-100 pt-3">
@@ -953,11 +953,11 @@ export default function App() {
               type="button"
               disabled={authActionLoading}
               onClick={handleGoogleLogin}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-60"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-slate-50/70 px-2.5 py-1.5 text-[11px] font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 disabled:opacity-60"
             >
-              <LogIn className="h-3.5 w-3.5 text-teal-800" aria-hidden="true" />
+              <LogIn className="h-3 w-3 text-slate-500" aria-hidden="true" />
               <span>
-                {authActionLoading ? 'Menghubungkan...' : 'Masuk Google (Admin IT / Lembaga)'}
+                {authActionLoading ? 'Menghubungkan...' : 'Login Admin IT / Kepala Sekolah'}
               </span>
             </button>
           )}
@@ -1099,10 +1099,10 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleExportExcel}
-                className="inline-flex items-center gap-1.5 rounded-md bg-teal-800 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-teal-900 whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-md bg-teal-800 px-3.5 py-2 text-[13px] font-medium text-white transition-colors hover:bg-teal-900 whitespace-nowrap shrink-0"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Unduh Excel (.xlsx)</span>
+                <span>Unduh Laporan Excel</span>
               </button>
             </div>
           </header>
@@ -1144,6 +1144,7 @@ export default function App() {
                 institutions={state.institutions}
                 cells={state.cells}
                 stages={state.stages}
+                supportRequests={state.supportRequests}
                 editableScope={editableScope}
                 onSelectCell={handleSelectCell}
                 onQuickStatusChange={handleQuickStatusChange}
@@ -1205,6 +1206,7 @@ export default function App() {
                 actionPlans={state.actionPlans}
                 supportRequests={state.supportRequests}
                 additionalNotes={state.additionalNotes}
+                showTechnicalExports={isCloudAuthorized}
                 onExportCsv={handleExportCsv}
                 onExportInstitutionJson={handleExportInstitutionJson}
               />
